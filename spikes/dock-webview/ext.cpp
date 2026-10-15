@@ -39,6 +39,9 @@
 #define REAPERAPI_WANT_SetExtState
 #define REAPERAPI_WANT_ShowConsoleMsg
 #define REAPERAPI_WANT_AddExtensionsMainMenu
+#define REAPERAPI_WANT_GetThemeColor
+#define REAPERAPI_WANT_ColorFromNative
+#define REAPERAPI_WANT_GetLastColorThemeFile
 #include "reaper_plugin_functions.h"
 
 extern "C" int SWELL_dllMain(HINSTANCE hInst, DWORD callMode, LPVOID getFunc);
@@ -66,8 +69,8 @@ static HINSTANCE g_inst;
 static HWND g_hwnd;
 static bool g_docked = true;
 
-static custom_action_register_t g_a_toggle, g_a_dock, g_a_shrink, g_a_nextdock;
-static int g_cmd_toggle, g_cmd_dock, g_cmd_shrink, g_cmd_nextdock;
+static custom_action_register_t g_a_toggle, g_a_dock, g_a_shrink, g_a_nextdock, g_a_refreshtheme;
+static int g_cmd_toggle, g_cmd_dock, g_cmd_shrink, g_cmd_nextdock, g_cmd_refreshtheme;
 
 // ---- Xlib / GDK, resolved at runtime (libSwell loads both) ----------------
 
@@ -152,6 +155,9 @@ static void log(const char* msg) {
     fprintf(stderr, "%s", msg);
 }
 
+static std::string g_last_theme_file;
+static bool g_theme_sent = false;  // a fresh helper has no theme until we push one
+
 static void stop_helper() {
     if (g_to_child >= 0)
         close(g_to_child);
@@ -166,6 +172,7 @@ static void stop_helper() {
     g_plug = 0;
     g_rx.clear();
     g_applied = {};
+    g_theme_sent = false;
 }
 
 static void start_helper(unsigned long parent_xid) {
@@ -213,6 +220,67 @@ static void read_helper() {
     }
 }
 
+// ---- theme colors ------------------------------------------------------------
+//
+// REAPER's theme colors aren't a documented SDK data model, just a key-value
+// bag (GetThemeColor/SetThemeColor's ini_key strings) -- confirmed against a
+// real .ReaperTheme file on disk (~/.config/REAPER/ColorThemes), not guessed.
+// Missing/renamed keys degrade to -1 and are skipped, leaving the helper's own
+// CSS fallback in place, same posture as TECH_DECISIONS §32's other reads of
+// REAPER's private state.
+
+struct ThemeVar {
+    const char* ini_key;
+    const char* css_var;
+};
+static const ThemeVar kThemeVars[] = {
+        {"col_main_bg2", "--rc-bg"},
+        {"col_main_bg", "--rc-bg2"},
+        {"col_main_editbk", "--rc-input-bg"},
+        {"col_main_text", "--rc-text"},
+        {"col_toolbar_text", "--rc-dim"},
+        {"col_main_3dsh", "--rc-border"},
+        {"col_seltrack2", "--rc-accent"},
+};
+
+static std::string build_theme_css() {
+    std::string css;
+    for (const auto& v : kThemeVars) {
+        if (!GetThemeColor)
+            break;
+        int c = GetThemeColor(v.ini_key, 0);
+        if (c < 0)
+            continue;  // key absent on this theme/REAPER version -- skip, keep fallback
+        int r = 0, g = 0, b = 0;
+        if (ColorFromNative)
+            ColorFromNative(c, &r, &g, &b);
+        char hex[16];
+        snprintf(hex, sizeof(hex), "#%02x%02x%02x", r & 0xff, g & 0xff, b & 0xff);
+        css += v.css_var;
+        css += ':';
+        css += hex;
+        css += ';';
+    }
+    return css;
+}
+
+static void push_theme_if_needed() {
+    if (g_to_child < 0 || !g_plug)
+        return;
+    const char* f = GetLastColorThemeFile ? GetLastColorThemeFile() : nullptr;
+    std::string file = f ? f : "";
+    if (g_theme_sent && file == g_last_theme_file)
+        return;
+    g_last_theme_file = file;
+    g_theme_sent = true;
+    std::string css = build_theme_css();
+    std::string line = "THEME " + css + "\n";
+    write(g_to_child, line.data(), line.size());
+    std::string fline = "THEMEFILE " + (file.empty() ? std::string("(built-in default)") : file) +
+                        "\n";
+    write(g_to_child, fline.data(), fline.size());
+}
+
 // ---- keeping the web view over the panel ------------------------------------
 
 // The first ancestor (or self) that owns a real OS window. GetParent falls back
@@ -243,6 +311,7 @@ static void sync_webview() {
     read_helper();
     if (!g_plug || !parent)
         return;
+    push_theme_if_needed();
 
     // SWELL clips children to their ancestors when drawing, but our X window
     // is a separate native window, so clip it ourselves: a panel can be
@@ -392,6 +461,13 @@ static bool hookcommand2(KbdSectionInfo*, int cmd, int, int, int, HWND) {
                 GetMainHwnd(), nullptr, 0, 0, small ? 1000 : 1280, small ? 620 : 800, SWP_NOZORDER);
         return true;
     }
+    if (cmd && cmd == g_cmd_refreshtheme) {
+        // Test-only: force a re-push even if GetLastColorThemeFile() hasn't
+        // changed -- covers in-place color edits (SetThemeColor) that don't
+        // swap the theme file.
+        g_theme_sent = false;
+        return true;
+    }
     return false;
 }
 
@@ -444,6 +520,9 @@ extern "C" REAPER_PLUGIN_DLL_EXPORT int REAPER_PLUGIN_ENTRYPOINT(REAPER_PLUGIN_H
     g_cmd_shrink = plugin_register("custom_action", &g_a_shrink);
     g_a_nextdock = {0, "DOCKSPIKE_NEXTDOCK", "Dock test: move panel to next docker", nullptr};
     g_cmd_nextdock = plugin_register("custom_action", &g_a_nextdock);
+    g_a_refreshtheme = {
+            0, "DOCKSPIKE_REFRESHTHEME", "Dock test: force re-push theme colors", nullptr};
+    g_cmd_refreshtheme = plugin_register("custom_action", &g_a_refreshtheme);
     plugin_register("hookcommand2", (void*)hookcommand2);
     plugin_register("toggleaction", (void*)toggleaction);
     plugin_register("timer", (void*)timer);
