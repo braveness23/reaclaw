@@ -3,7 +3,62 @@
 # Runs the same configure+build+test CI runs (build-linux job), so a push
 # that passes locally deterministically passes CI. Bypass with
 # `git push --no-verify`; CI still enforces this regardless.
+#
+# Docs fast path: if every file changed by the push is documentation, skip the
+# build. Documentation here means *.md or LICENSE, plus anything under docs/.
+# *.txt is deliberately excluded: CMakeLists.txt and requirements.txt are
+# build inputs. Exception: docs/AGENT_GUIDE.md is embedded into the binary at
+# build time (CMakeLists.txt, agent_guide.gen.h), so it always gets the full
+# build.
+# CI still runs on every push regardless. When the changed files can't be
+# worked out (nothing new, deletes only, git errors), it falls back to the
+# full build.
 set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
+REMOTE="${1:-origin}"
+ZERO=0000000000000000000000000000000000000000
+
+is_docs() {
+    case "$1" in
+        docs/AGENT_GUIDE.md) return 1 ;;
+        *.md | LICENSE | docs/*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+docs_only() {
+    # Files touched by the commits this push sends that the remote doesn't
+    # have yet: `rev-list <sha> --not --remotes=<remote>`. A new branch
+    # stacked on an unmerged pushed branch only counts its own commits. Merge
+    # commits are diffed against every parent (-m), which errs toward building.
+    local lref lsha rref rsha commits files f
+    files=""
+    while read -r lref lsha rref rsha; do
+        [ "$lsha" = "$ZERO" ] && continue # branch delete: nothing to build
+        commits=$(git rev-list "$lsha" --not --remotes="$REMOTE" 2>/dev/null) || return 1
+        [ -n "$commits" ] || continue
+        files+="$(git diff-tree -m -r --root --no-commit-id --name-only $commits)"$'\n'
+    done
+    [ -n "${files//$'\n'/}" ] || return 1
+    while IFS= read -r f; do
+        [ -z "$f" ] && continue
+        is_docs "$f" || return 1
+    done <<<"$files"
+    return 0
+}
+
+# Git exports GIT_DIR (and in worktrees GIT_WORK_TREE/GIT_INDEX_FILE) to
+# hooks. CMake FetchContent runs git inside build/_deps, and with those set it
+# operates on THIS repo instead: on a fresh build dir it ran googletest's
+# `checkout v1.14.0` against ReaClaw's own v1.14.0 tag (2026-11-29). Clear
+# them so every git call the build makes finds its own repository.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX GIT_OBJECT_DIRECTORY \
+    GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_COMMON_DIR
+
+if docs_only; then
+    echo "pre-push: docs-only push, skipping build+test (CI still runs)."
+    exit 0
+fi
+
 "$ROOT/scripts/checks/build.sh"
 "$ROOT/scripts/checks/test.sh"
