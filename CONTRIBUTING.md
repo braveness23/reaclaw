@@ -77,7 +77,7 @@ This points git at `.githooks/` and installs two hooks that call the exact same 
 | Hook | Runs | Backed by |
 |---|---|---|
 | `pre-commit` | clang-format check (fast, every commit) | `scripts/checks/format.sh --check` |
-| `pre-push` | full configure + build + ctest | `scripts/checks/build.sh`, `scripts/checks/test.sh` |
+| `pre-push` | full configure + build + ctest (skipped when the push only touches docs: `*.md`, `LICENSE`, `docs/`, but not the embedded `docs/AGENT_GUIDE.md`) | `scripts/checks/build.sh`, `scripts/checks/test.sh` |
 
 Bypass a one-off with `--no-verify` on either command. CI is still the actual merge gate and re-runs the same checks regardless — the hooks exist to fail fast, locally, before a broken commit ever reaches CI.
 
