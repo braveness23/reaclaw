@@ -12,23 +12,33 @@
 
 ---
 
-## Install a prebuilt binary (fastest)
+## Install
 
-Each [GitHub Release](https://github.com/braveness23/reaclaw/releases/latest) ships
-prebuilt binaries — no toolchain needed:
+**REAPER 7.86 or later:** download `ReaClaw.ReaperPkg` from the
+[latest release](https://github.com/braveness23/reaclaw/releases/latest), drag it onto the
+REAPER window (or run **File: Import configuration/package...**), and restart REAPER. The
+one file covers Linux x86_64/aarch64 and Windows x64.
+
+**With [ReaPack](https://reapack.com/)** (any REAPER it supports, and gets updates):
+**Extensions › ReaPack › Import repositories**, paste
+`https://github.com/braveness23/reaclaw/releases/latest/download/index.xml`, install
+ReaClaw, and restart REAPER.
+
+**By hand:** download the file for your platform, rename it, copy it to `UserPlugins`, and
+restart REAPER.
 
 | Platform | Asset | Install to |
 |----------|-------|------------|
 | Linux x86_64 | `reaper_reaclaw-linux-x86_64.so` | `~/.config/REAPER/UserPlugins/reaper_reaclaw.so` |
-| Windows x86_64 | `reaper_reaclaw-windows-x86_64.dll` | `%APPDATA%\REAPER\UserPlugins\reaper_reaclaw.dll` |
+| Linux aarch64 | `reaper_reaclaw-linux-aarch64.so` | `~/.config/REAPER/UserPlugins/reaper_reaclaw.so` |
+| Windows x64 | `reaper_reaclaw-windows-x86_64.dll` | `%APPDATA%\REAPER\UserPlugins\reaper_reaclaw.dll` |
 
-Download the asset, rename it to `reaper_reaclaw.{so,dll}` (drop the platform
-suffix), drop it in `UserPlugins`, and restart REAPER. macOS has no prebuilt
-binary yet — build from source below.
+> **Upgrading a hand-installed copy:** if `UserPlugins` has a ReaClaw file under any other
+> name, such as `reaper_reaclaw-windows-x86_64.dll`, delete it first. Otherwise REAPER
+> loads both copies.
 
-> The Windows `.dll` is a MinGW-w64 cross-compiled, CI-verified build. It is
-> not yet load-tested on a physical Windows REAPER install in CI — if you hit an
-> issue, please file it.
+macOS has no prebuilt binary yet; build from source below. The Windows build is not run in
+REAPER by CI, so please report any problems.
 
 ---
 

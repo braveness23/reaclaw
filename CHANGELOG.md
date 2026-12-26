@@ -9,6 +9,16 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- **One-file install**: `ReaClaw.ReaperPkg` (REAPER 7.86+) covers Linux
+  x86_64/aarch64 and Windows x64. Each release also carries a ReaPack
+  `index.xml` for updates and older REAPER versions.
+- **Linux aarch64 binaries.**
+
+### Changed
+- Linux binaries need only glibc 2.28 and no system OpenSSL (they needed glibc
+  2.38 and OpenSSL 3).
+
 ## [1.18.2] - 2026-07-22
 
 ### Fixed
