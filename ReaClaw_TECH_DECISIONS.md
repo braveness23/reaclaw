@@ -860,8 +860,8 @@ agent that is calling it.
 
 **Why a separate process.** A stuck or crashing model call shouldn't take REAPER down with
 it, the good SDKs are TypeScript/Python rather than C++, and provider APIs change more often
-than we want to rebuild the extension. The price is shipping a Node runtime per platform,
-which the installers handle (§30).
+than we want to rebuild the extension. The price is shipping a Node runtime per platform;
+how it gets installed is still open (§30).
 
 **Why go through the REST API.** One way in. Chat edits get the same undo wrapping, hints
 and event attribution as any other client, and the chat can't do anything an outside agent
@@ -920,44 +920,44 @@ them use a floating window instead** — same behavior everywhere matters more t
 
 ---
 
-## 30. Installers
+## 30. Installers: ReaperPkg + ReaPack
 
-**Decision:** an installer for each platform and architecture, so people don't have to copy
-a `.so`/`.dll` into `UserPlugins` by hand. The raw binaries stay on the release page for
-anyone who wants to do it manually. Installers ship first (planned for v1.19.0), before the
-chat; once the chat lands they install the backend too.
+**Decision (2026-12-26):** one `ReaClaw.ReaperPkg` for every platform, plus a ReaPack
+`index.xml`, both attached to each GitHub Release. The raw binaries stay there too. No
+native installers (NSIS, `.pkg`, tarball + script).
 
-| Target | Built on | Installer |
+- **ReaperPkg** (REAPER 7.86+): a zip with one folder per OS and architecture. REAPER picks
+  the right files and can uninstall them.
+- **ReaPack**: updates, and REAPER versions before 7.86. People import
+  `https://github.com/braveness23/reaclaw/releases/latest/download/index.xml` once.
+
+| Target | Built on | Folder / ReaPack platform |
 |---|---|---|
-| windows-x64 | MinGW cross-compile (self-hosted runner) | NSIS `.exe`, per-user |
-| windows-arm64 | llvm-mingw cross-compile (self-hosted runner) | NSIS `.exe`, per-user |
-| macos-universal (x86_64 + arm64) | GitHub-hosted macOS runner | signed + notarized `.pkg` |
-| linux-x86_64 | native (self-hosted runner) | `.tar.gz` + `install.sh` |
-| linux-aarch64 | GitHub-hosted `ubuntu-24.04-arm` runner | `.tar.gz` + `install.sh` |
+| Linux x86_64, aarch64 | `ubuntu-24.04` / `ubuntu-24.04-arm`, in a manylinux_2_28 container | `os_linux_*` / `linux64`, `linux-aarch64` |
+| Windows x64 | MinGW cross-compile on `ubuntu-24.04` | `os_win_64` / `win64` |
+| Windows arm64ec | uses the x64 file (untested) | same |
+| macOS universal | **stub**: slot reserved, nothing builds it yet | `os_mac_64` / `darwin64`, `darwin-arm64` |
 
-**What it does:** finds REAPER's resource folder (the usual spot, or one you pick for a
-portable install), puts the extension in `UserPlugins`, puts the backend (bundled JS plus a
-pinned Node runtime) in a per-user folder (`%LOCALAPPDATA%\ReaClaw`,
-`~/Library/Application Support/ReaClaw`, `~/.local/share/reaclaw`), writes
-`chat.backend_path` into `config.json`, and adds an uninstaller. On Windows it checks for
-the WebView2 runtime; on Linux it checks for `libwebkit2gtk-4.1` and tells you how to install
-it. No admin rights needed.
+32-bit Windows and Linux, and armv7l, are not built.
 
-**Why NSIS.** It runs on Linux, so the same runner that already cross-compiles the `.dll`
-can build the Windows installer. No Windows runner needed.
+**Why not native installers.** REAPER does the whole job itself since 7.86: finding the
+resource folder (portable installs included), copying, uninstalling. Five installers in
+three formats would add work and signing costs for the same result.
 
-**Why a tarball + script on Linux.** REAPER on Linux is usually a tarball in your home
-folder anyway. AppImage doesn't fit a plugin, and `.deb`/`.rpm` means one package per distro.
+**Why static OpenSSL and an old glibc.** Building on a current Ubuntu made a `.so` that
+needed glibc 2.38 and a system OpenSSL 3, so older distros couldn't load it. The static
+symbols are hidden so they can't clash with other plugins' OpenSSL.
 
-**Build scripts stay shared** (per CLAUDE.md): packaging goes in `scripts/package/*.sh`, the
-Node runtime pin in `scripts/fetch-node-runtime.sh`, and CI jobs just call them.
+**Why one file name.** Every channel installs `reaper_reaclaw.<ext>`. A second name in
+`UserPlugins` makes REAPER load two copies.
 
-**Signing.** Without an Apple Developer ID and a Windows code-signing certificate, the
-installers work but macOS and Windows show scary warnings. CI signing secrets go through the
-`github` stack in `tf-registry`, not set by hand.
+**Signing:** not bought up front. ReaPack ships unsigned Windows DLLs. Whether macOS blocks
+an unsigned extension installed this way needs a test on a real Mac; that decides whether an
+Apple Developer ID is needed.
 
-**Still to check:** whether Anthropic's terms let us bundle the Agent SDK in the installer.
-If not, the installer downloads it from npm during install.
+**Open: the chat backend.** ReaperPkg only installs into REAPER's own folders, so it can't
+put the backend and Node runtime in a per-user folder. Decide how they get installed when
+the chat ships, along with whether Anthropic's terms allow bundling the Agent SDK.
 
 ---
 
@@ -999,7 +999,7 @@ purpose: that key only opens a local server, a provider key can run up a bill.
 | Script validation | Lua syntax check only |
 | LLM | Extension: none — agent generates, extension registers. The chat panel's LLM client is a separate backend process (§28) |
 | Chat panel | OS-native web view in a REAPER dock; backend spawned on demand, loopback + token; keys in OS keychain (§28–§31) |
-| Installers | Per platform × arch: NSIS (Windows), notarized .pkg (macOS), tarball + script (Linux) (§30) |
+| Installers | One ReaperPkg for all platforms + a ReaPack index; no native installers (§30) |
 | Auth | none or api_key |
 | Rate limiting | None |
 | Config | JSON at GetResourcePath()/reaclaw/config.json |

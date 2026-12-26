@@ -182,8 +182,8 @@ calls a model, but ReaClaw now ships a separate backend process that does (TECH_
   use a floating window everywhere). Test 2: the TS backend + Node runtime running on all
   five targets, and whether we're allowed to bundle the Agent SDK. Dave asks Anthropic about
   Claude subscription login.
-- **Installers (v1.19.0).** windows-x64/arm64 (NSIS), macos-universal (notarized `.pkg`),
-  linux-x86_64/aarch64 (tarball + script). CI grows to build all five.
+- **Installers (v1.19.0).** One ReaperPkg plus a ReaPack index, covering Linux
+  x86_64/aarch64 and Windows x64. macOS is stubbed until there's a Mac to test on.
 - **Chat panel (C++).** Dock panel + a web view per OS (WebView2 / WKWebView / WebKitGTK
   loaded at runtime), starting/stopping the backend, an Extensions menu item and a bindable
   action.
