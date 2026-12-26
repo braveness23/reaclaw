@@ -56,10 +56,10 @@ or 90 days have elapsed, whichever comes first.
 ### Transport
 
 ReaClaw listens exclusively on HTTPS. Plain HTTP is not supported and cannot
-be enabled via configuration. The server defaults to `0.0.0.0:9091` (all
-local interfaces). To restrict to loopback only, set `"host": "127.0.0.1"`
-in `config.json` — this is strongly recommended unless you explicitly need
-LAN access.
+be enabled via configuration. A fresh install listens on `127.0.0.1:9091`
+only. For LAN access, set `"host": "0.0.0.0"` in `config.json`. An existing
+config that omits `host` listens on all interfaces; set it to `127.0.0.1`
+unless you need LAN access.
 
 ### TLS / Certificate
 

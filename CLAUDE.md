@@ -64,7 +64,7 @@ CI runs entirely on GitHub-hosted runners. Linux builds run in a manylinux_2_28 
 ReaClaw is a native C++ REAPER extension (`.dll`/`.dylib`/`.so`) that embeds an HTTPS server inside REAPER's process and exposes a REST/JSON API for AI agents to control REAPER.
 
 **Key settled decisions (do not re-litigate without reading TECH_DECISIONS.md first):**
-- Bind address `0.0.0.0` is intentional — loopback-only is a user config choice, not a default
+- A fresh install binds `127.0.0.1` with a random API key; LAN access is a user config choice. An existing config that omits `server.host` keeps binding `0.0.0.0` — intentional, so upgrades never cut off remote clients (§15)
 - No rate limiting — single-user tool; network isolation is the right defense layer
 - Auth: `none` or `api_key` only — no mTLS, no OAuth
 - Lua validation: syntax only, no static analysis, no approval gate — agent is trusted

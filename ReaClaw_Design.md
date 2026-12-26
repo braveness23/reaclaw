@@ -71,7 +71,7 @@ When REAPER loads the extension (`ReaperPluginEntry` is called):
 6. Build the action catalog index in SQLite (probe native command IDs via `kbd_getTextFromCmd`, plus `kbd_enumerateActions` for bound custom/script actions)
 7. Reconcile registered scripts — for each script in the `scripts` table, verify it is still registered with REAPER; call `AddRemoveReaScript(true, ...)` for any that are missing (handles REAPER reinstall or `reaper-kb.ini` reset)
 8. Start the `cpp-httplib` SSL server on the configured port in a background thread
-9. Log `"ReaClaw listening on https://0.0.0.0:{port}"` to the REAPER console
+9. Log `"ReaClaw listening on https://{host}:{port}"` to the REAPER console
 
 On REAPER shutdown (`ReaperPluginEntry` called with `rec == NULL`):
 
@@ -658,12 +658,14 @@ No static analysis, no approval gate. The agent is trusted; syntax validation ex
 
 Config file: `{GetResourcePath()}/reaclaw/config.json`
 
-If missing, ReaClaw writes defaults on startup.
+If missing, ReaClaw writes one on startup with `server.host` = `127.0.0.1` and a random
+`auth.key`. A key omitted from an existing file uses the built-in default instead:
+`0.0.0.0` for `server.host`, `sk_change_me` for `auth.key`.
 
 ```json
 {
   "server": {
-    "host": "0.0.0.0",
+    "host": "127.0.0.1",
     "port": 9091,
     "thread_pool_size": 4
   },
@@ -675,7 +677,7 @@ If missing, ReaClaw writes defaults on startup.
   },
   "auth": {
     "type": "api_key",
-    "key": "sk_change_me"
+    "key": "sk_<64 random hex digits>"
   },
   "database": {
     "path": ""

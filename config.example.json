@@ -3,7 +3,7 @@
   "_comment2": "Find your REAPER resource path: REAPER menu → Options → Show REAPER resource path",
 
   "server": {
-    "host": "0.0.0.0",
+    "host": "127.0.0.1",
     "port": 9091,
     "thread_pool_size": 4
   },

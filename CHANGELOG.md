@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Security
+- **Fresh installs are private by default.** When there is no `config.json`,
+  ReaClaw now writes one that listens on `127.0.0.1` with a random API key,
+  instead of all interfaces with the published key `sk_change_me`. Existing
+  configs behave exactly as before; if yours still uses `sk_change_me`, change it.
+
 ### Added
 - **One-file install**: `ReaClaw.ReaperPkg` (REAPER 7.86+) covers Linux
   x86_64/aarch64 and Windows x64. Each release also carries a ReaPack
@@ -410,7 +416,6 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   mutations are undo-wrapped. Non-MIDI items return 400. `GET /capabilities` marks the `midi`
   domain `structured`. `GET /state/items/{index}/midi` is the first structured MIDI surface in
   ReaClaw (previously Lua-only). Closes #51.
-
 
 - **State-chunk endpoint — universal reachability backstop (issue #48)** — `GET/POST
   /state/chunk` reads and writes the full RPP state chunk of any `track`, `item`, or
