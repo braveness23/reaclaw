@@ -989,6 +989,50 @@ purpose: that key only opens a local server, a provider key can run up a bill.
 
 ---
 
+## 32. Beyond the SDK: REAPER's Own Private State Is a Legitimate Data Source
+
+**Decision:** ReaClaw is not limited to what `reaper_plugin_functions.h` exposes.
+Where REAPER's own UI already shows the user information that the documented
+SDK doesn't surface, ReaClaw may read (and, carefully, write) REAPER's private
+per-user config/cache files directly — `reaper.ini` config vars, the plugin
+caches (`reaper-vstplugins*.ini`, `reaper-clap-*.ini`, `reaper-jsfx.ini`), and
+FX-browser metadata (`reaper-fxtags.ini`, `reaper-fxfolders.ini`,
+`reaper-recentfx.ini`). This is a second, accepted data source alongside the
+SDK — not a one-off hack, and not the same thing as the `/state/chunk` backstop
+(§16), which reads *project* state via a documented API. This is REAPER's own
+undocumented on-disk state.
+
+**Two features share this principle and are one design, not two:**
+- **Preferences/config vars** (issue #44 — reopened, actively wanted, not a
+  wish-list item): `get_config_var`/`get_config_var_string` natively (read-only),
+  `SNM_*ConfigVar` read/write when SWS is present.
+- **Plugin catalog** (the gap that prompted this decision): `EnumInstalledFX`
+  gives the canonical name+ident list; the format-specific cache files add the
+  instrument-vs-effect flag, developer/vendor, and (where present) the user's
+  own categories/folders/recents — i.e., what the FX Browser actually shows.
+
+**Boundaries, because this is not the same guarantee as the SDK:**
+- These are per-machine, per-user files, not a documented REAPER contract. Format
+  can shift across REAPER versions; a file can simply be absent (confirmed:
+  `reaper-fxfolders.ini` exists on the Windows rig but not the Pi rig).
+- Every field sourced this way is tagged as such in the response (mirroring
+  §17's exact-vs-estimated distinction) — an agent must be able to tell "REAPER
+  told me this" from "I read it off a REAPER cache file, best-effort."
+- Missing file or unexpected format degrades that field to absent, never a
+  crash or a blocked request — same posture as the SWS-optional degrade in #44.
+- The SDK remains canonical wherever it has an answer (e.g. the name+ident
+  list itself); private files only *enrich*, they never replace, the SDK source
+  for the same fact.
+
+**Rationale:** settled on 2026-09-30, prompted by an agent guessing a
+nonexistent plugin name — which surfaced that neither "what plugins exist" nor
+REAPER's own Preferences were reachable in any structured way, both because
+the SDK alone chronically undersells what REAPER already knows about itself.
+The maintainer's call: "ReaClaw absolutely should look at information beyond just what
+the internal API exposes."
+
+---
+
 ## Summary
 
 | Concern | Decision |
@@ -1016,3 +1060,4 @@ purpose: that key only opens a local server, a provider key can run up a bill.
 | Versioning | SemVer — additive = MINOR, breaking = MAJOR; documented+advertised endpoints are stable; no 2.0 for additive growth |
 | Magic wand (Epic-adjacent, issue #10) | Three layers: Skill (`skill/reaclaw/`) + MCP server (`mcp/`, 18 tools) + server-side intent verbs/capabilities/recipes/semantic search |
 | Live media streaming (§27) | Video/audio-out: ReaClaw serves its own ffmpeg-backed HTTP stream, one process per connection. Audio-in: REAPER's own ReaStream plugin, driven via the FX-parameter API — not a new wire protocol |
+| Data sources beyond the SDK (§32) | REAPER's own private config/cache files (reaper.ini, plugin caches, FX-browser metadata) are a legitimate second source, tagged best-effort, enriching but never replacing the SDK; unifies issue #44 (preferences) and the plugin catalog |
