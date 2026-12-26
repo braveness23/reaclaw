@@ -72,7 +72,8 @@ struct Config {
     std::string resolved_key_path;
 
     // Load config from {resource_path}/reaclaw/config.json.
-    // Writes defaults when the file is missing.
+    // When the file is missing, writes one that listens on 127.0.0.1 with a random
+    // API key. Keys missing from an existing file use the member defaults above.
     // Returns false only on fatal error (cannot create directory or parse JSON).
     static bool load(Config& out, const std::string& resource_path);
 

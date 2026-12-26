@@ -81,11 +81,11 @@ gets the live-REAPER verification. "Patch" means small scope, not "skip the chec
    git tag -a vX.Y.Z -m "ReaClaw vX.Y.Z — <epic title>" && git push origin vX.Y.Z
    ```
    The tag push triggers the release workflow (build-linux → extract `## [X.Y.Z]`
-   from CHANGELOG → publish Release with `reaper_reaclaw-linux-x86_64.so`).
+   from CHANGELOG → publish Release with `ReaClaw.ReaperPkg`, `index.xml` and the raw binaries).
 
 7. **Watch the release run + verify.** `gh run watch <id> --exit-status`, then
-   `gh release view vX.Y.Z --json assets` to confirm it's published with the
-   `.so` attached. Report the release URL.
+   `gh release view vX.Y.Z --json assets` to confirm it's published with
+   `ReaClaw.ReaperPkg`, `index.xml` and the three raw binaries attached. Report the release URL.
 
 ## Recovery — work already merged to main without the bump
 
