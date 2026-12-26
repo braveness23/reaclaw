@@ -237,7 +237,13 @@ door this decision closes.
 
 **Decision:** `{GetResourcePath()}/reaclaw/config.json`
 
-**Rationale:** `GetResourcePath()` returns the user's REAPER config directory on all platforms. Storing ReaClaw's config there keeps everything alongside other REAPER configs. ReaClaw creates the `reaclaw/` subdirectory and writes defaults if the file is missing.
+**Rationale:** `GetResourcePath()` returns the user's REAPER config directory on all platforms. Storing ReaClaw's config there keeps everything alongside other REAPER configs. ReaClaw creates the `reaclaw/` subdirectory and writes a config if the file is missing.
+
+**First-run values (2026-12-26):** a new config binds `127.0.0.1` and gets a random API key,
+because easy installers put ReaClaw in front of people who won't read the security checklist,
+and the API can run scripts. Keys omitted from an *existing* config still fall back to
+`0.0.0.0` / `sk_change_me`, so an upgrade never changes what a config means or cuts off
+remote clients.
 
 ---
 
