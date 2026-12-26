@@ -7,6 +7,7 @@
 #include <string>
 
 #include <json.hpp>
+#include <openssl/rand.h>
 
 namespace fs = std::filesystem;
 using json = nlohmann::json;
@@ -15,6 +16,10 @@ namespace ReaClaw {
 
 namespace {
 
+// Baseline for keys missing from an existing config.json. Changing host or key
+// here would alter installs that rely on the omitted-key behavior (a config
+// without server.host listens on all interfaces); first-run values belong in
+// first_run_config().
 json default_config() {
     return {{"server", {{"host", "0.0.0.0"}, {"port", 9091}, {"thread_pool_size", 4}}},
             {"tls",
@@ -37,7 +42,37 @@ json default_config() {
             {"semantic_search",
              {{"enabled", false},
               {"ollama_url", "http://127.0.0.1:11434"},
-              {"model", "nomic-embed-text"}}}};
+              {"model", "nomic-embed-text"}}},
+            {"streaming",
+             {{"ffmpeg_path", "ffmpeg"},
+              {"video_fps", 10},
+              {"video_quality", 5},
+              {"audio_monitor_source", ""},
+              {"audio_bitrate_kbps", 128},
+              {"max_duration_minutes", 10}}}};
+}
+
+// Returns an empty string if the system RNG fails.
+std::string random_api_key() {
+    unsigned char bytes[32];
+    if (RAND_bytes(bytes, sizeof(bytes)) != 1)
+        return "";
+    static const char* kHex = "0123456789abcdef";
+    std::string key = "sk_";
+    for (unsigned char b : bytes) {
+        key += kHex[b >> 4];
+        key += kHex[b & 0x0f];
+    }
+    return key;
+}
+
+// The API can run scripts, so a fresh install must not be reachable from the
+// network or accept a publicly known key.
+json first_run_config(const std::string& api_key) {
+    json j = default_config();
+    j["server"]["host"] = "127.0.0.1";
+    j["auth"]["key"] = api_key;
+    return j;
 }
 
 template <typename T>
@@ -67,13 +102,26 @@ bool Config::load(Config& cfg, const std::string& resource_path) {
     json j = default_config();
 
     if (!fs::exists(config_path)) {
-        Log::info("Config not found; writing defaults to: " + config_path);
+        const std::string api_key = random_api_key();
+        if (api_key.empty()) {
+            Log::error("Cannot generate an API key: system RNG failed");
+            return false;
+        }
+        j = first_run_config(api_key);
+        Log::info("Config not found; writing defaults with a new API key to: " + config_path);
         std::ofstream f(config_path);
         if (!f) {
             Log::error("Cannot create config file: " + config_path);
             return false;
         }
+        // Restrict access before the key is written.
+        fs::permissions(config_path, fs::perms::owner_read | fs::perms::owner_write, ec);
         f << j.dump(4);
+        f.close();
+        if (!f) {
+            Log::error("Cannot write config file: " + config_path);
+            return false;
+        }
     } else {
         std::ifstream f(config_path);
         if (!f) {
@@ -130,6 +178,14 @@ bool Config::load(Config& cfg, const std::string& resource_path) {
     cfg.semantic_search_ollama_url = jval<std::string>(sem, "ollama_url", "http://127.0.0.1:11434");
     cfg.semantic_search_model = jval<std::string>(sem, "model", "nomic-embed-text");
 
+    auto& stream = j["streaming"];
+    cfg.streaming_ffmpeg_path = jval<std::string>(stream, "ffmpeg_path", "ffmpeg");
+    cfg.streaming_video_fps = jval<int>(stream, "video_fps", 10);
+    cfg.streaming_video_quality = jval<int>(stream, "video_quality", 5);
+    cfg.streaming_audio_monitor_source = jval<std::string>(stream, "audio_monitor_source", "");
+    cfg.streaming_audio_bitrate_kbps = jval<int>(stream, "audio_bitrate_kbps", 128);
+    cfg.streaming_max_duration_minutes = jval<int>(stream, "max_duration_minutes", 10);
+
     // Resolve TLS cert/key paths (user-supplied or derived from certs_dir)
     if (!cfg.tls_cert_file.empty()) {
         cfg.resolved_cert_path = cfg.tls_cert_file;
@@ -164,7 +220,14 @@ bool Config::save() const {
               {"semantic_search",
                {{"enabled", semantic_search_enabled},
                 {"ollama_url", semantic_search_ollama_url},
-                {"model", semantic_search_model}}}};
+                {"model", semantic_search_model}}},
+              {"streaming",
+               {{"ffmpeg_path", streaming_ffmpeg_path},
+                {"video_fps", streaming_video_fps},
+                {"video_quality", streaming_video_quality},
+                {"audio_monitor_source", streaming_audio_monitor_source},
+                {"audio_bitrate_kbps", streaming_audio_bitrate_kbps},
+                {"max_duration_minutes", streaming_max_duration_minutes}}}};
 
     std::ofstream f(resource_dir + "config.json");
     if (!f)

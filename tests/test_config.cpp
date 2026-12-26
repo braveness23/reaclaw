@@ -33,15 +33,67 @@ TEST_F(ConfigTest, DefaultsWrittenOnFirstRun) {
 
     EXPECT_TRUE(fs::exists(tmp_dir / "reaclaw" / "config.json"));
 
-    EXPECT_EQ(cfg.host,              "0.0.0.0");
+    EXPECT_EQ(cfg.host,              "127.0.0.1");
     EXPECT_EQ(cfg.port,              9091);
     EXPECT_EQ(cfg.auth_type,         "api_key");
-    EXPECT_EQ(cfg.auth_key,          "sk_change_me");
+    EXPECT_NE(cfg.auth_key,          "sk_change_me");
+    EXPECT_EQ(cfg.auth_key.size(),   67u);  // "sk_" + 32 random bytes as hex
     EXPECT_EQ(cfg.log_level,         "info");
     EXPECT_EQ(cfg.log_format,        "text");
     EXPECT_EQ(cfg.max_script_size_kb, 512);
     EXPECT_TRUE(cfg.validate_syntax);
     EXPECT_TRUE(cfg.log_all_executions);
+
+    EXPECT_EQ(cfg.streaming_ffmpeg_path, "ffmpeg");
+    EXPECT_EQ(cfg.streaming_video_fps, 10);
+    EXPECT_EQ(cfg.streaming_video_quality, 5);
+    EXPECT_TRUE(cfg.streaming_audio_monitor_source.empty());
+    EXPECT_EQ(cfg.streaming_audio_bitrate_kbps, 128);
+    EXPECT_EQ(cfg.streaming_max_duration_minutes, 10);
+}
+
+TEST_F(ConfigTest, FirstRunKeyIsPersistedAndUnique) {
+    ReaClaw::Config first, again, other;
+    ASSERT_TRUE(ReaClaw::Config::load(first, (tmp_dir / "a").string()));
+    ASSERT_TRUE(ReaClaw::Config::load(again, (tmp_dir / "a").string()));
+    ASSERT_TRUE(ReaClaw::Config::load(other, (tmp_dir / "b").string()));
+
+    EXPECT_EQ(again.auth_key, first.auth_key);
+    EXPECT_EQ(again.host, "127.0.0.1");
+    EXPECT_NE(other.auth_key, first.auth_key);
+#ifndef _WIN32
+    const auto perms = fs::status(tmp_dir / "a" / "reaclaw" / "config.json").permissions();
+    EXPECT_EQ(perms & (fs::perms::group_all | fs::perms::others_all), fs::perms::none);
+#endif
+}
+
+// Upgrades must not change what an existing config means.
+TEST_F(ConfigTest, ExistingConfigWithoutHostOrKeyIsUnchanged) {
+    fs::create_directories(tmp_dir / "reaclaw");
+    std::ofstream(tmp_dir / "reaclaw" / "config.json") << R"({"server": {"port": 9091}})";
+
+    ReaClaw::Config cfg;
+    ASSERT_TRUE(ReaClaw::Config::load(cfg, tmp_dir.string()));
+    EXPECT_EQ(cfg.host, "0.0.0.0");
+    EXPECT_EQ(cfg.auth_key, "sk_change_me");
+}
+
+TEST_F(ConfigTest, LoadsCustomStreamingValues) {
+    fs::create_directories(tmp_dir / "reaclaw");
+    std::ofstream f(tmp_dir / "reaclaw" / "config.json");
+    f << R"({
+        "streaming": {"video_fps": 24, "audio_monitor_source": "reaclaw.monitor",
+                      "audio_bitrate_kbps": 192}
+    })";
+    f.close();
+
+    ReaClaw::Config cfg;
+    ASSERT_TRUE(ReaClaw::Config::load(cfg, tmp_dir.string()));
+
+    EXPECT_EQ(cfg.streaming_video_fps, 24);
+    EXPECT_EQ(cfg.streaming_audio_monitor_source, "reaclaw.monitor");
+    EXPECT_EQ(cfg.streaming_audio_bitrate_kbps, 192);
+    EXPECT_EQ(cfg.streaming_video_quality, 5);  // default preserved
 }
 
 TEST_F(ConfigTest, LoadsCustomValues) {

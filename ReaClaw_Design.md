@@ -8,6 +8,10 @@ ReaClaw is a native C++ REAPER extension that embeds an HTTPS server inside REAP
 
 **Design principle:** ReaClaw interfaces with REAPER. The agent reasons, generates, and decides. ReaClaw does not call LLMs, does not manage workflows on the agent's behalf, and does not second-guess the agent's generated code beyond a syntax check.
 
+> **Chat panel (in development):** the extension still follows this. The chat panel's LLM
+> client is a separate backend process that drives REAPER through this same API — see
+> `ReaClaw_TECH_DECISIONS.md` §28–§31. This spec gets chat sections as that work lands.
+
 **Key properties:**
 - Native extension — runs in REAPER's process; direct access to all REAPER API functions
 - Agent-agnostic — any HTTP client works; no vendor coupling
@@ -71,7 +75,7 @@ When REAPER loads the extension (`ReaperPluginEntry` is called):
 6. Build the action catalog index in SQLite (probe native command IDs via `kbd_getTextFromCmd`, plus `kbd_enumerateActions` for bound custom/script actions)
 7. Reconcile registered scripts — for each script in the `scripts` table, verify it is still registered with REAPER; call `AddRemoveReaScript(true, ...)` for any that are missing (handles REAPER reinstall or `reaper-kb.ini` reset)
 8. Start the `cpp-httplib` SSL server on the configured port in a background thread
-9. Log `"ReaClaw listening on https://0.0.0.0:{port}"` to the REAPER console
+9. Log `"ReaClaw listening on https://{host}:{port}"` to the REAPER console
 
 On REAPER shutdown (`ReaperPluginEntry` called with `rec == NULL`):
 
@@ -658,12 +662,14 @@ No static analysis, no approval gate. The agent is trusted; syntax validation ex
 
 Config file: `{GetResourcePath()}/reaclaw/config.json`
 
-If missing, ReaClaw writes defaults on startup.
+If missing, ReaClaw writes one on startup with `server.host` = `127.0.0.1` and a random
+`auth.key`. A key omitted from an existing file uses the built-in default instead:
+`0.0.0.0` for `server.host`, `sk_change_me` for `auth.key`.
 
 ```json
 {
   "server": {
-    "host": "0.0.0.0",
+    "host": "127.0.0.1",
     "port": 9091,
     "thread_pool_size": 4
   },
@@ -675,7 +681,7 @@ If missing, ReaClaw writes defaults on startup.
   },
   "auth": {
     "type": "api_key",
-    "key": "sk_change_me"
+    "key": "sk_<64 random hex digits>"
   },
   "database": {
     "path": ""
@@ -700,6 +706,14 @@ If missing, ReaClaw writes defaults on startup.
     "enabled": false,
     "ollama_url": "http://127.0.0.1:11434",
     "model": "nomic-embed-text"
+  },
+  "streaming": {
+    "ffmpeg_path": "ffmpeg",
+    "video_fps": 10,
+    "video_quality": 5,
+    "audio_monitor_source": "",
+    "audio_bitrate_kbps": 128,
+    "max_duration_minutes": 10
   }
 }
 ```
@@ -711,6 +725,13 @@ Notes:
 - `learning`: Epic #20 opt-in correction mining, local-only. Off by default.
 - `semantic_search`: issue #10 opt-in embedding-based catalog search, loopback-only.
   Off by default — see `ReaClaw_TECH_DECISIONS.md` §25.
+- `streaming`: live video/audio-out over HTTP (`GET /stream/video`,
+  `GET /stream/audio`) and ReaStream-based audio-in (`POST
+  /state/tracks/{index}/reastream`). Linux/X11+PulseAudio only.
+  `audio_monitor_source` has no reliable auto-detect and must be set manually
+  (see `GET /stream/audio/devices`); everything else has a usable default.
+  See `ReaClaw_TECH_DECISIONS.md` for the `?token=` auth carve-out this
+  required and the one-process-per-connection concurrency model.
 
 ---
 

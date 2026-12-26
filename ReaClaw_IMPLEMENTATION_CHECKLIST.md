@@ -642,6 +642,101 @@ functions that had zero prior callers in the codebase.
 
 ---
 
+## Live Media Streaming — video-out, audio-out, audio-in via ReaStream (§27)
+
+Formalizes the ad-hoc realtime path noted in §19 (PulseAudio null sink +
+`x11grab`, previously only used for `demos/` videos) into a first-class API
+surface, plus a new audio-in path via REAPER's own ReaStream plugin.
+
+- [x] **Phase 0 — shared infra.** `util/subprocess.h/.cpp` (persistent
+      child-process wrapper — SIGTERM → grace period → SIGKILL → reap);
+      `util/x11_capture.h/.cpp` (X11 helpers extracted from
+      `screenshot.cpp`, behavior-identical); `streaming/registry.h/.cpp`
+      (active-stream tracking + stop-flag polling); `Streaming::shutdown_all()`
+      wired into `ReaClaw::shutdown()` before `Server::stop()`.
+- [x] **Phase 1 — video-out.** `GET /stream/video` — continuous MJPEG-over-HTTP
+      (`multipart/x-mixed-replace`), same target/window/region framing as
+      `GET /screenshot`, one ffmpeg process per connection.
+- [x] **Phase 2 — audio-out.** `GET /stream/audio` — continuous MP3-over-HTTP
+      from a PulseAudio monitor source; `GET /stream/audio/devices` to
+      discover the right monitor name.
+- [x] **Admin surface.** `GET /stream/status`, `POST /stream/{id}/stop`.
+- [x] **Auth carve-out.** `Auth::check_stream()` + `auth_wrap_stream()` —
+      `?token=` fallback for the two browser/player-opened routes only.
+- [x] **Phase 3 — audio-in.** `POST /state/tracks/{index}/reastream` —
+      finds-or-adds a ReaStream instance and best-effort maps named fields
+      onto its sliders, reusing `handlers/fx.cpp`'s param-resolution
+      machinery (hoisted into `handlers/fx_internal.h`).
+- [ ] **ReaStream param-layout spike** — not yet run against a live REAPER
+      instance. `handlers/reastream.cpp`'s field→slider mapping is an
+      unverified best-effort guess (see the response's `unresolved` array).
+      Next session: `POST .../fx {"name":"ReaStream"}` → `GET .../fx/{slot}`
+      to dump the real param names/ranges → tighten `candidate_names()` in
+      `reastream.cpp` and this checklist item. If IP/ident turn out to live
+      only in ReaStream's custom UI state (not automatable sliders at all),
+      fall back to the same-machine virtual-ALSA-MIDI-port alternative in
+      `docs/NETWORK_AUDIO_NOTES.md` instead.
+- [x] **Docs** — `docs/API.md`, `ReaClaw_Design.md` §7, `ReaClaw_TECH_DECISIONS.md`
+      §27, `docs/NETWORK_AUDIO_NOTES.md` updated.
+- [ ] **Verified live** — not yet exercised against a running REAPER
+      instance (no reachable rig this session); see the Verification section
+      of the implementation plan for the manual smoke-test steps
+      (`curl`/`<img>`/`<audio>` against each stream endpoint, confirm ffmpeg
+      process teardown on disconnect and on `POST /reaper/restart`).
+
+---
+
+## Epic #130 — Chat panel inside REAPER + installers
+
+> **Status:** testing phase. Plan: `ReaClaw_ROADMAP.md` Epic 7. Decisions:
+> `ReaClaw_TECH_DECISIONS.md` §28–§31.
+
+**Decisions + tests**
+- [x] **Decisions written.** TECH_DECISIONS §28 (chat, changes §11), §29 (web view in a
+      dock), §30 (installers), §31 (backend + keys); §11, §18, §19, §20, §21 and the summary
+      table point at them.
+- [x] **SECURITY.md** "Chat Panel" section, scope and tips.
+- [ ] **Test 1 — web view in a REAPER dock** on Windows, macOS, Linux: dock / undock /
+      redock, resize, dock-tab hide/show, screensets, close/reopen, REAPER restart with the
+      panel open, HiDPI. Result goes in §29.
+- [ ] **Test 2 — backend packaging:** TS backend + pinned Node runtime running the Agent SDK
+      on all 5 targets; can we bundle the SDK or do we download it at install time.
+- [ ] **Ask Anthropic** about Claude subscription login (Dave).
+
+**Installers (v1.19.0)**
+- [x] Safe first-run config: localhost, random API key (#143).
+- [x] `ReaClaw.ReaperPkg` + ReaPack `index.xml` for Linux x86_64/aarch64 and Windows x64;
+      releases wait for the smoke test (#142).
+- [ ] Test in real REAPER: package install works on Linux aarch64 (2026-12-26); still to do are
+      upgrade, uninstall, ReaPack import, and anything on Windows.
+- [ ] macOS: get a Mac ready, add the `build-macos` CI job, test unsigned install.
+- [ ] Decide how the chat backend + Node runtime get installed.
+
+**Chat panel (C++)**
+- [ ] `src/panel/chat_panel.{h,cpp}` — dock, menu item, bindable action.
+- [ ] `src/panel/webhost.h` + `webhost_win.cpp` / `webhost_mac.mm` / `webhost_linux.cpp`.
+- [ ] `src/backend/supervisor.{h,cpp}`; Windows support in `util/subprocess.h` (Job object).
+- [ ] `chat` config block; `ReaClaw_Design.md` §7.
+
+**Backend (TypeScript, `backend/`)**
+- [ ] Local server with per-launch token; streaming to the page.
+- [ ] Anthropic provider (Agent SDK; shell/file tools off by default).
+- [ ] OpenAI-compatible provider (LiteLLM, OpenRouter) with its own tool loop.
+- [ ] ReaClaw REST tools (defined once, used by both providers); ask-before-changing;
+      undo-last-AI-change.
+- [ ] Context chips + `@` picker.
+- [ ] Keys in the OS keychain.
+- [ ] Chat UI: streaming sanitized markdown, tool-call cards, settings, sessions, stop.
+- [ ] vitest suite with a fake provider; checks wired into `scripts/checks/`.
+
+**Docs + checking it works**
+- [ ] `ReaClaw_Design.md`, `docs/API.md`, CHANGELOG, CLAUDE.md phase table.
+- [ ] Linux e2e: install from tarball → open panel → fake provider makes a tool call → state
+      changes → undo puts it back.
+- [ ] Windows/macOS CI smoke; manual run on the Pi rig, the p73 Windows rig and a Mac.
+
+---
+
 ## Ongoing (All Phases)
 
 - [x] Keep unit and integration tests passing before each commit — 38/38 unit tests pass; verified live against REAPER 7.74 (aarch64)

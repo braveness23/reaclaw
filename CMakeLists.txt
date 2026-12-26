@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(reaper_reaclaw VERSION 1.18.0 LANGUAGES C CXX)
+project(reaper_reaclaw VERSION 1.19.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -90,6 +90,11 @@ add_library(reaper_reaclaw SHARED
     src/handlers/recipes.cpp
     src/handlers/events.cpp
     src/handlers/guide.cpp
+    src/handlers/stream_video.cpp
+    src/handlers/stream_audio.cpp
+    src/handlers/stream_admin.cpp
+    src/handlers/reastream.cpp
+    src/streaming/registry.cpp
     src/reaper/api.cpp
     src/reaper/catalog.cpp
     src/reaper/csurf.cpp
@@ -101,6 +106,8 @@ add_library(reaper_reaclaw SHARED
     src/util/tls.cpp
     src/util/logging.cpp
     src/util/image.cpp
+    src/util/subprocess.cpp
+    src/util/x11_capture.cpp
     src/panel/menu.cpp
     src/panel/dialogs.cpp
     src/panel/swell_stub.cpp
@@ -163,6 +170,12 @@ else()
         NOMINMAX
         SWELL_PROVIDED_BY_APP
     )
+endif()
+
+if(UNIX AND NOT APPLE)
+    # A static OpenSSL must stay private: other plugins in REAPER's process may
+    # load the system one, and mixing the two crashes.
+    target_link_options(reaper_reaclaw PRIVATE -Wl,--exclude-libs,ALL)
 endif()
 
 if(APPLE)
