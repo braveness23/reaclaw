@@ -138,3 +138,25 @@ facts belong in `LOCAL.md` (gitignored), not here.
   second even with freshly recorded media on the timeline. If a request
   needs to record via the API at all, check/set `promptendrec=0` first
   rather than eating a 15s timeout on the first stop.
+- 2026-11-29 — **Loading an .sfz into sfizz VST3 headlessly** (no GUI; the path
+  isn't a param). Patch the track chunk via Lua Get/SetTrackStateChunk. The
+  base64 body is: u32 component_size, u32 1, u64 state_version (5 on
+  sfizz 1.2.3), then str8 sfz_path (u32 length *including* NUL, then bytes),
+  then volume, voices, … Replace the empty str8 (`01 00 00 00 00`) with the
+  path, add the size change to component_size AND to the u32 at byte 32 of
+  the header's base64 line, and re-wrap at 96 bytes per line. Proof it loaded:
+  sfizz writes the state back with the path normalised to forward slashes and
+  a bigger size. A short render plus `/analysis/file` loudness confirms audio.
+  Worked on Windows 1.18.2.
+- 2026-11-29 — **Getting a small file onto a remote rig with no upload
+  endpoint**: base64 it inside a `/execute/script` Lua body, decode it in Lua,
+  `io.open(path,"wb")`, then read back the size. Fine for MIDI/sfz-size files,
+  not for audio. `reaper.EnumerateFiles`/`EnumerateSubdirectories` with
+  SetProjExtState as the return channel works as a remote `find`. Clear the
+  extstate afterwards, because it gets saved into the .rpp.
+- 2026-11-29 — `POST /project/new` is a silent no-op on Windows too (1.18.2):
+  it returns ok but the old project stays open. What works: save, then Lua
+  `if reaper.IsProjectDirty(0)==0 then reaper.Main_OnCommand(40860,0) end`
+  (close current project tab). Because the project is saved there's no
+  prompt, and REAPER drops to a blank untitled project. Setting
+  SetProjExtState marks the project dirty, so clear and save first.

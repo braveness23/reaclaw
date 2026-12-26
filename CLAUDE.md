@@ -53,9 +53,9 @@ Local checks and CI call the *same* scripts, on purpose — a commit that passes
 
 **Rule: when changing a lint rule, compiler flag, test invocation, or vendor version, edit the shared script — never `.github/workflows/ci.yml` or a `.githooks/*` hook directly.** Both sides call the same file by construction; editing only one reintroduces drift (this happened before: vendor versions were duplicated in both `ci.yml` and `fetch-vendor-deps.sh`, "kept in sync" only by a comment).
 
-Git hooks (`scripts/install-git-hooks.sh`, one-time local setup) are the fast/local signal, not the enforcement boundary — CI is the merge gate and can't be skipped with `--no-verify`. `pre-commit` is format-only (fast, every commit); `pre-push` runs the full build+test (slower, before code leaves the machine).
+Git hooks (`scripts/install-git-hooks.sh`, one-time local setup) are the fast/local signal, not the enforcement boundary — CI is the merge gate and can't be skipped with `--no-verify`. `pre-commit` is format-only (fast, every commit); `pre-push` runs the full build+test (slower, before code leaves the machine), except when every changed file is docs (`*.md`, `LICENSE`, `docs/`; `docs/AGENT_GUIDE.md` is embedded so it still builds).
 
-CI itself: self-hosted k3s runner (`arc-runner-reaclaw`, config in `deploy/runner/values.yaml`), image built by `ci.yml`'s own `runner-image` job (not a separate workflow — that was retired) from `.github/runner-image/Dockerfile`. That job runs first, `needs:`-gated ahead of every job that uses the self-hosted pool, and only rebuilds when the Dockerfile's content actually changed (content-hash tag, checked via `docker manifest inspect`) — this is what stops "the image the workflow assumes exists" from racing "the image that's actually been pushed." The image bakes in everything static across runs (build toolchain, ccache, e2e's Xvfb/audio/X11 deps) so jobs don't pay setup cost every run — only genuinely per-run state (vendor deps, ccache objects, the pinned REAPER binary) is fetched/restored per job. `ci.yml` also cancels superseded runs on the same ref (`concurrency` block) so a quick follow-up push doesn't waste runner capacity finishing a stale commit.
+CI runs entirely on GitHub-hosted runners. Linux builds run in a manylinux_2_28 container with a static OpenSSL (`scripts/package/build-openssl.sh`), and `check-linux-portable.sh` fails the build if the result needs a newer glibc or a system OpenSSL. The `package` job runs on every PR and turns the binaries into `ReaClaw.ReaperPkg` + a ReaPack `index.xml` (`scripts/package/package.py`). `release` waits for every other job, including the REAPER smoke test. "Build (Linux, GCC)" and "clang-format" are required checks on `main`; don't rename those jobs.
 
 ---
 
@@ -64,19 +64,20 @@ CI itself: self-hosted k3s runner (`arc-runner-reaclaw`, config in `deploy/runne
 ReaClaw is a native C++ REAPER extension (`.dll`/`.dylib`/`.so`) that embeds an HTTPS server inside REAPER's process and exposes a REST/JSON API for AI agents to control REAPER.
 
 **Key settled decisions (do not re-litigate without reading TECH_DECISIONS.md first):**
-- Bind address `0.0.0.0` is intentional — loopback-only is a user config choice, not a default
+- A fresh install binds `127.0.0.1` with a random API key; LAN access is a user config choice. An existing config that omits `server.host` keeps binding `0.0.0.0` — intentional, so upgrades never cut off remote clients (§15)
 - No rate limiting — single-user tool; network isolation is the right defense layer
 - Auth: `none` or `api_key` only — no mTLS, no OAuth
 - Lua validation: syntax only, no static analysis, no approval gate — agent is trusted
-- No LLM client in the extension
+- No LLM client in the extension binary — changed by TECH_DECISIONS §28: the chat panel's LLM client is a separate backend process (`backend/`), started on demand, loopback-only
 
 ---
 
 ## Phase Status
 
-All planned phases and all six roadmap epics are **complete** (see
+All v1 phases and the first six roadmap epics are **complete** (see
 `ReaClaw_ROADMAP.md` §2 and `ReaClaw_IMPLEMENTATION_CHECKLIST.md` for the full
-record). Current release line: v1.16.0.
+record). Current release line: v1.19.0. **Epic #130 (chat panel + installers, ROADMAP
+Epic 7) is in its testing phase** — the tests gate all feature code.
 
 | Phase | Tag | Status |
 |-------|-----|--------|
@@ -87,6 +88,7 @@ record). Current release line: v1.16.0.
 | Phase 4 — Perception, ergonomics & learning (Epics #16–#20) | v1.3.0–v1.6.0 | Complete |
 | Epic #32 — Headless offline render engine | v1.8.0–v1.15.0 | Complete |
 | Epic #45 — Full coverage (transport/MIDI/take-FX/chunk/lifecycle) | v1.8.0–v1.10.0 | Complete |
+| Epic #130 — Chat panel inside REAPER + installers | v1.19.0+ | Testing phase |
 
 Forward work is tracked as GitHub issues (see `ReaClaw_IDEAS.md` for the backlog).
 

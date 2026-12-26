@@ -113,24 +113,17 @@ first-class verb vs. what needs an action or a script.
 ## 🚀 Quick start
 
 ```bash
-# 1. Grab a prebuilt binary from the latest GitHub Release (Linux .so + Windows
-#    .dll), or build it yourself (see CONTRIBUTING.md), and drop it in REAPER's
-#    UserPlugins:
-#    Windows:  %APPDATA%\REAPER\UserPlugins\      (reaper_reaclaw-windows-x86_64.dll → reaper_reaclaw.dll)
-#    Linux:    ~/.config/REAPER/UserPlugins/      (reaper_reaclaw-linux-x86_64.so  → reaper_reaclaw.so)
-#    macOS:    ~/Library/Application Support/REAPER/UserPlugins/   (build from source)
+# 1. Download ReaClaw.ReaperPkg from the latest GitHub Release and drag it onto
+#    the REAPER window (REAPER 7.86+; Linux x86_64/aarch64 and Windows x64).
+#    ReaPack, older REAPER, macOS and manual installs: see docs/DEPLOYMENT.md
 
-# 2. Minimal config at {REAPER_RESOURCE_PATH}/reaclaw/config.json
-cat > config.json <<'JSON'
-{
-  "server": { "port": 9091 },
-  "tls":    { "enabled": true, "generate_if_missing": true },
-  "auth":   { "type": "api_key", "key": "sk_change_me" }
-}
-JSON
+# 2. Restart REAPER. ReaClaw writes its own config with a random API key and
+#    listens on this machine only. Copy the key from REAPER's menu:
+#    Extensions > ReaClaw > Copy API key
+KEY="sk_..."
 
-# 3. Restart REAPER, then say hello:
-curl -sk -H "Authorization: Bearer sk_change_me" https://localhost:9091/health
+# 3. Say hello:
+curl -sk -H "Authorization: Bearer $KEY" https://localhost:9091/health
 ```
 
 Prefer to drive it without writing requests by hand? There's a [**Python MCP
@@ -145,35 +138,35 @@ context.
 **Build a track and ask how it sounds:**
 ```bash
 # Create a track, drop an audio file on it
-curl -sk -X POST -H "Authorization: Bearer sk_change_me" \
+curl -sk -X POST -H "Authorization: Bearer $KEY" \
   https://localhost:9091/state/tracks -d '{"create":[{"name":"Lead Vox","color":"#33cc88"}]}'
 
-curl -sk -X POST -H "Authorization: Bearer sk_change_me" \
+curl -sk -X POST -H "Authorization: Bearer $KEY" \
   https://localhost:9091/state/items \
   -d '{"create":[{"track":0,"position":0,"file":"/audio/vox.wav"}]}'
 
 # Now let the agent listen to it
-curl -sk -H "Authorization: Bearer sk_change_me" \
+curl -sk -H "Authorization: Bearer $KEY" \
   "https://localhost:9091/analysis/item/0?measures=loudness,spectral" | jq
 ```
 
 **Render a picture of it for a human to glance at:**
 ```bash
-curl -sk -H "Authorization: Bearer sk_change_me" \
+curl -sk -H "Authorization: Bearer $KEY" \
   "https://localhost:9091/analysis/item/0/visualize?type=spectrum&width=640&height=200" \
   | jq -r '.image.base64' | base64 -d > spectrum.png
 ```
 
 **Run a whole setup as one atomic, undoable sequence:**
 ```bash
-curl -sk -X POST -H "Authorization: Bearer sk_change_me" \
+curl -sk -X POST -H "Authorization: Bearer $KEY" \
   https://localhost:9091/execute/sequence \
   -d '{"steps":[{"id":40297},{"id":40289},{"id":1013}],"stop_on_failure":true}'
 ```
 
 **When there's no verb for it, the agent writes Lua and ReaClaw registers it natively:**
 ```bash
-curl -sk -X POST -H "Authorization: Bearer sk_change_me" \
+curl -sk -X POST -H "Authorization: Bearer $KEY" \
   https://localhost:9091/scripts/register \
   -d '{"name":"parallel_comp","script":"local tr = ..."}'
 # → { "action_id": "_parallel_comp_a1b2c3" }  ← now a real, runnable REAPER action
@@ -279,7 +272,7 @@ before you expose it beyond localhost.
 
 ## 📦 Releases & status
 
-Latest release: **v1.18.2** — the server teaches your agent:
+Latest release: **v1.19.0** — the server teaches your agent:
 `GET /agent/guide` serves the vendor-neutral operating manual
 ([docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md), embedded at build time so it can
 never drift from the binary) — connection discovery, the latency contract, the

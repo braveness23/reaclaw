@@ -7,6 +7,7 @@
 #include <string>
 
 #include <json.hpp>
+#include <openssl/rand.h>
 
 namespace fs = std::filesystem;
 using json = nlohmann::json;
@@ -15,6 +16,10 @@ namespace ReaClaw {
 
 namespace {
 
+// Baseline for keys missing from an existing config.json. Changing host or key
+// here would alter installs that rely on the omitted-key behavior (a config
+// without server.host listens on all interfaces); first-run values belong in
+// first_run_config().
 json default_config() {
     return {{"server", {{"host", "0.0.0.0"}, {"port", 9091}, {"thread_pool_size", 4}}},
             {"tls",
@@ -47,6 +52,29 @@ json default_config() {
               {"max_duration_minutes", 10}}}};
 }
 
+// Returns an empty string if the system RNG fails.
+std::string random_api_key() {
+    unsigned char bytes[32];
+    if (RAND_bytes(bytes, sizeof(bytes)) != 1)
+        return "";
+    static const char* kHex = "0123456789abcdef";
+    std::string key = "sk_";
+    for (unsigned char b : bytes) {
+        key += kHex[b >> 4];
+        key += kHex[b & 0x0f];
+    }
+    return key;
+}
+
+// The API can run scripts, so a fresh install must not be reachable from the
+// network or accept a publicly known key.
+json first_run_config(const std::string& api_key) {
+    json j = default_config();
+    j["server"]["host"] = "127.0.0.1";
+    j["auth"]["key"] = api_key;
+    return j;
+}
+
 template <typename T>
 T jval(const json& j, const std::string& key, T def) {
     try {
@@ -74,13 +102,26 @@ bool Config::load(Config& cfg, const std::string& resource_path) {
     json j = default_config();
 
     if (!fs::exists(config_path)) {
-        Log::info("Config not found; writing defaults to: " + config_path);
+        const std::string api_key = random_api_key();
+        if (api_key.empty()) {
+            Log::error("Cannot generate an API key: system RNG failed");
+            return false;
+        }
+        j = first_run_config(api_key);
+        Log::info("Config not found; writing defaults with a new API key to: " + config_path);
         std::ofstream f(config_path);
         if (!f) {
             Log::error("Cannot create config file: " + config_path);
             return false;
         }
+        // Restrict access before the key is written.
+        fs::permissions(config_path, fs::perms::owner_read | fs::perms::owner_write, ec);
         f << j.dump(4);
+        f.close();
+        if (!f) {
+            Log::error("Cannot write config file: " + config_path);
+            return false;
+        }
     } else {
         std::ifstream f(config_path);
         if (!f) {

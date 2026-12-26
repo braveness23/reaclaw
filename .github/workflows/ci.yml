@@ -8,9 +8,7 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Cancel superseded runs on the same branch/PR — a quick follow-up push
-# shouldn't burn the (capacity-limited) self-hosted runner pool finishing a
-# now-stale commit. Each tag gets its own ref, so releases are never cancelled
+# Cancel superseded runs on the same branch/PR. Each tag gets its own ref, so releases are never cancelled
 # by another tag's run.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -27,102 +25,47 @@ env:
   # rather than "latest" so a new REAPER release can't silently break CI.
   REAPER_VERSION: "774"
 
+# Every job runs on GitHub-hosted machines: they are free for public repos,
+# include arm64, and keep code from outside PRs off the home cluster.
 jobs:
   # ---------------------------------------------------------------------------
-  # Ensure the self-hosted runner image (reaclaw-ci-runner) reflects the
-  # current Dockerfile before any job that depends on what it bakes in
-  # (ccache, Xvfb/jackd2/X11-GTK libs) runs. Every arc-runner-reaclaw job
-  # below needs: this one, so GitHub Actions' own DAG ordering guarantees the
-  # image is current before a self-hosted pod spins up and pulls :latest --
-  # closing a structural race that otherwise recurs on every future Dockerfile
-  # change (deploy/runner/values.yaml hardcodes :latest and the pool is
-  # ephemeral, minRunners: 0, so there's no "old pod" to worry about once the
-  # push below completes; the risk was purely ordering).
+  # Linux. Built in the manylinux_2_28 container (glibc 2.28, current GCC) with
+  # a static OpenSSL, so one .so loads on any distro from about 2018 on.
+  # check-linux-portable.sh enforces that.
   #
-  # Runs on GitHub-hosted ubuntu-latest, not arc-runner-reaclaw -- bootstrap:
-  # can't build the self-hosted pool's own image ON that pool before the
-  # image exists/updates. Content-hash-tagged (hashFiles(Dockerfile)) so the
-  # common case (Dockerfile unchanged) is one fast manifest-inspect call, not
-  # a rebuild. Replaces the old standalone build-runner-image.yml workflow,
-  # which had no ordering relationship with this one and is retired -- one
-  # place to build the image, not two.
-  # ---------------------------------------------------------------------------
-  runner-image:
-    name: Ensure CI runner image is current
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - id: tag
-        run: echo "tag=${{ hashFiles('.github/runner-image/Dockerfile') }}" >> "$GITHUB_OUTPUT"
-
-      - name: Check if this Dockerfile content is already built
-        id: check
-        run: |
-          if docker manifest inspect "ghcr.io/${{ github.repository_owner }}/reaclaw-ci-runner:${{ steps.tag.outputs.tag }}" >/dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      # Only when the Dockerfile's content actually changed. Pushes BOTH tags
-      # so :latest (what deploy/runner/values.yaml's pod spec references) is
-      # always current immediately after this job completes -- downstream
-      # jobs' needs: dependency on this one is what makes that safe to rely on.
-      #
-      # Accepted, documented residual gap: :latest is one mutable pointer
-      # shared across all concurrent runs, not scoped per-run. Two
-      # Dockerfile-touching PRs running concurrently (maxRunners: 2 allows
-      # this) could theoretically have one push overwrite :latest between the
-      # other's gate job finishing and its own downstream pod pulling it. A
-      # real per-run-scoped fix would require threading per-run image tags
-      # through the Helm-managed pod spec -- disproportionate at this
-      # project's single-maintainer-plus-agent scale. Not fixed; noted here on
-      # purpose rather than silently.
-      - name: Build and push (only if the content changed)
-        if: steps.check.outputs.exists != 'true'
-        uses: docker/build-push-action@v6
-        with:
-          context: .github/runner-image
-          push: true
-          tags: |
-            ghcr.io/${{ github.repository_owner }}/reaclaw-ci-runner:latest
-            ghcr.io/${{ github.repository_owner }}/reaclaw-ci-runner:${{ steps.tag.outputs.tag }}
-
-  # ---------------------------------------------------------------------------
-  # Linux — the only supported CI target. Runs on the self-hosted k3s runner
-  # scale set (arc-runner-reaclaw); the build toolchain (cmake, gcc/g++,
-  # clang-format-18, libssl-dev, git, unzip, curl) is baked into the
-  # reaclaw-ci-runner image (.github/runner-image/Dockerfile), so jobs don't pay
-  # the apt-get cost on every run.
-  #
-  # The Windows build was re-added (issue #84) as a MinGW-w64 cross-compile on
-  # this same x86_64 runner — see the build-windows job below. macOS remains
-  # dropped (needs a GitHub-hosted macos runner); the prior macOS (macos-14/
-  # Clang) job is in git history if it's ever wanted again.
+  # "Build (Linux, GCC)" is a required status check on main: don't rename it.
   # ---------------------------------------------------------------------------
   build-linux:
-    name: Build (Linux, GCC)
-    needs: runner-image
-    runs-on: arc-runner-reaclaw
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "Build (Linux, GCC)", arch: x86_64, runner: ubuntu-24.04 }
+          - { name: "Build (Linux aarch64, GCC)", arch: aarch64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    container: quay.io/pypa/manylinux_2_28_${{ matrix.arch }}
     env:
-      # Absolute path, not `~/.ccache` — GitHub Actions `env:` doesn't do
-      # shell tilde-expansion, so a literal `~` would silently break ccache.
-      CCACHE_DIR: /home/runner/.ccache
+      REACLAW_STATIC_OPENSSL: /opt/reaclaw-openssl
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install build tools
+        run: dnf install -y -q unzip perl-core
+
+      - name: Cache static OpenSSL
+        id: cache-openssl
+        uses: actions/cache@v4
+        with:
+          path: /opt/reaclaw-openssl
+          key: openssl-linux-${{ matrix.arch }}-${{ hashFiles('scripts/package/build-openssl.sh') }}
+
+      - name: Build static OpenSSL
+        if: steps.cache-openssl.outputs.cache-hit != 'true'
+        run: bash scripts/package/build-openssl.sh linux-${{ matrix.arch }} "$REACLAW_STATIC_OPENSSL"
+
       # Keyed on the fetch script's own hash: the script is the single source
-      # of truth for vendor versions (including the pinned reaper-sdk commit),
-      # so a cache hit reproduces exactly what a cache miss would fetch.
+      # of truth for vendor versions, so a hit is exactly what a miss fetches.
       - name: Cache vendor deps
         id: cache-vendor
         uses: actions/cache@v4
@@ -134,83 +77,52 @@ jobs:
         if: steps.cache-vendor.outputs.cache-hit != 'true'
         run: bash scripts/fetch-vendor-deps.sh
 
-      # Persists gcc's object cache across runs on the same branch so an
-      # incremental change (the common case) doesn't recompile the whole
-      # extension. scripts/checks/build.sh auto-detects ccache when present
-      # (it's baked into the runner image — see the runner-image stage) and
-      # no-ops otherwise, so this is inert until that lands.
-      - name: Cache ccache
-        uses: actions/cache@v4
-        with:
-          path: ${{ env.CCACHE_DIR }}
-          key: ccache-${{ github.ref }}-${{ github.sha }}
-          restore-keys: |
-            ccache-${{ github.ref }}-
-            ccache-
-
       - name: Build
         run: bash scripts/checks/build.sh
 
       - name: Test
         run: bash scripts/checks/test.sh
 
-      - name: Rename artifact
-        run: cp build/reaper_reaclaw.so reaper_reaclaw-linux-x86_64.so
+      - name: Check the binary is portable
+        run: |
+          cp build/reaper_reaclaw.so reaper_reaclaw-linux-${{ matrix.arch }}.so
+          bash scripts/package/check-linux-portable.sh reaper_reaclaw-linux-${{ matrix.arch }}.so
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: reaper_reaclaw-linux-x86_64
-          path: reaper_reaclaw-linux-x86_64.so
+          name: reaper_reaclaw-linux-${{ matrix.arch }}
+          path: reaper_reaclaw-linux-${{ matrix.arch }}.so
+          if-no-files-found: error
 
   # ---------------------------------------------------------------------------
-  # Windows — MinGW-w64 cross-compile on the Linux runner (issue #84).
-  #
-  # Re-added from git history (commit 4865ed4); the self-hosted runner is
-  # x86_64, so the x86_64-w64-mingw32 cross-toolchain installs from apt like on
-  # any x86_64 host. OpenSSL is cross-compiled statically and cached. The source
-  # is cross-platform (reaper_plugin.h / swell.h guard the SWELL layer out under
-  # _WIN32 and use real Win32 instead); verified locally that all TUs compile
-  # under mingw. No Test step — can't run a Windows .dll on Linux; the unit
-  # tests run in build-linux. This is the agreed "ship on CI-green" bar.
+  # Windows: MinGW-w64 cross-compile (issue #84). No test step, since a .dll
+  # can't run here; the unit tests run in build-linux. Also serves arm64ec
+  # REAPER, which loads x64 extensions.
   # ---------------------------------------------------------------------------
   build-windows:
     name: Build (Windows, MinGW cross-compile)
-    needs: runner-image
-    runs-on: arc-runner-reaclaw
+    runs-on: ubuntu-24.04
     env:
-      OPENSSL_VERSION: 3.3.2
-      OPENSSL_INSTALL: /opt/openssl-mingw64
+      OPENSSL_INSTALL: ${{ github.workspace }}/.openssl-mingw64
     steps:
       - uses: actions/checkout@v4
 
       - name: Install MinGW-w64
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 cmake unzip
+          sudo apt-get install -y gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64
 
-      - name: Cache cross-compiled OpenSSL
+      - name: Cache static OpenSSL
         id: cache-openssl
         uses: actions/cache@v4
         with:
-          path: /opt/openssl-mingw64
-          key: openssl-mingw64-${{ env.OPENSSL_VERSION }}
+          path: ${{ env.OPENSSL_INSTALL }}
+          key: openssl-mingw64-${{ hashFiles('scripts/package/build-openssl.sh') }}
 
-      - name: Cross-compile OpenSSL for Windows
+      - name: Build static OpenSSL
         if: steps.cache-openssl.outputs.cache-hit != 'true'
-        run: |
-          curl -fsSL https://github.com/openssl/openssl/releases/download/openssl-$OPENSSL_VERSION/openssl-$OPENSSL_VERSION.tar.gz | tar xz
-          cd openssl-$OPENSSL_VERSION
-          ./Configure mingw64 \
-            --cross-compile-prefix=x86_64-w64-mingw32- \
-            --prefix=$OPENSSL_INSTALL \
-            no-shared no-tests
-          make -j$(nproc)
-          sudo make install_sw
+        run: bash scripts/package/build-openssl.sh mingw64 "$OPENSSL_INSTALL"
 
-      # Same cache entry build-linux populates — the vendor/ output (headers,
-      # SDK, WDL) is target-independent, so whichever job runs first primes
-      # it for the other.
       - name: Cache vendor deps
         id: cache-vendor
         uses: actions/cache@v4
@@ -227,7 +139,8 @@ jobs:
           cmake -B build \
             -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-mingw64.cmake \
             -DCMAKE_BUILD_TYPE=Release \
-            -DOPENSSL_ROOT_DIR=$OPENSSL_INSTALL \
+            -DOPENSSL_ROOT_DIR="$OPENSSL_INSTALL" \
+            -DCMAKE_FIND_ROOT_PATH="$OPENSSL_INSTALL" \
             -DOPENSSL_USE_STATIC_LIBS=ON \
             -DREACLAW_BUILD_TESTS=OFF
 
@@ -237,11 +150,55 @@ jobs:
       - name: Rename artifact
         run: cp build/reaper_reaclaw.dll reaper_reaclaw-windows-x86_64.dll
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: reaper_reaclaw-windows-x86_64
           path: reaper_reaclaw-windows-x86_64.dll
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # Package: ReaClaw.ReaperPkg + ReaPack index.xml from the built binaries.
+  # Runs on every PR so packaging can't rot between releases.
+  #
+  # STUB, macOS: no job builds it yet. Add build-macos (universal, uploading
+  # reaper_reaclaw-macos-universal.dylib as an artifact of the same name), add
+  # it to needs below, and package.py picks it up.
+  # ---------------------------------------------------------------------------
+  package:
+    name: Package
+    needs: [build-linux, build-windows]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: reaper_reaclaw-*
+          path: bin/
+          merge-multiple: true
+
+      # The index carries earlier versions forward, so start from the last one.
+      - name: Fetch the published ReaPack index
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          assets=$(gh release view --json assets -q '.assets[].name')
+          if grep -qx index.xml <<<"$assets"; then
+            gh release download -p index.xml -O previous-index.xml
+            echo "PREVIOUS=--previous-index previous-index.xml" >> "$GITHUB_ENV"
+          fi
+
+      - name: Package
+        run: python3 scripts/package/package.py --bin-dir bin --out dist $PREVIOUS
+
+      - name: Collect release files
+        run: cp bin/* dist/ && ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files
+          path: dist/
+          if-no-files-found: error
 
   # ---------------------------------------------------------------------------
   # E2E: headless offline render smoke test (issue #36, part of Epic #32).
@@ -259,8 +216,8 @@ jobs:
   # ---------------------------------------------------------------------------
   e2e-render-smoke:
     name: E2E render smoke test
-    needs: [runner-image, build-linux]
-    runs-on: arc-runner-reaclaw
+    needs: build-linux
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -270,14 +227,14 @@ jobs:
           name: reaper_reaclaw-linux-x86_64
           path: dist/
 
-      # Xvfb/jackd2/python3 and REAPER's runtime shared-lib deps (X11/GL/ALSA —
-      # confirmed missing live: REAPER failed to load libSwell.so with
-      # "libXi.so.6: cannot open shared object file" on a bare toolchain image)
-      # are baked into the runner image (.github/runner-image/Dockerfile), kept
-      # current by the runner-image job above — this job doesn't pay the
-      # apt-get cost every run. Only the REAPER *binary* itself is fetched
-      # per-run, since REAPER_VERSION is pinned here rather than in the
-      # Dockerfile (one place for that version, not two).
+      - name: Install REAPER's runtime dependencies
+        run: |
+          echo "jackd jackd/tweak_rt_limits boolean false" | sudo debconf-set-selections
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            xvfb jackd2 imagemagick libx11-6 libxi6 libxext6 libxcb1 \
+            libfontconfig1 libfreetype6 libgl1 libasound2t64 libgtk-3-0t64 libpulse0
+
       # The tarball is constant for a given REAPER_VERSION, same shape as the
       # vendor/ccache caches above — just missed when those landed.
       - name: Cache REAPER install
@@ -337,6 +294,11 @@ jobs:
           REACLAW_KEY: sk_ci_smoke_test
         run: python3 demos/scripts/ci_smoke_test.py
 
+      # A hung request usually means a REAPER dialog is blocking its main thread.
+      - name: Screenshot REAPER
+        if: failure()
+        run: DISPLAY=:99 import -window root /tmp/reaper_screen.png
+
       - name: Upload logs for debugging
         if: always()
         uses: actions/upload-artifact@v4
@@ -348,29 +310,34 @@ jobs:
             /tmp/reaper_stdout.log
             /tmp/xvfb.log
             /tmp/jackd.log
+            /tmp/reaper_screen.png
           if-no-files-found: ignore
           retention-days: 7
 
   # ---------------------------------------------------------------------------
-  # clang-format check
+  # clang-format check. Required status check on main: don't rename it.
   # ---------------------------------------------------------------------------
   format-check:
     name: clang-format
-    needs: runner-image
-    runs-on: arc-runner-reaclaw
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+
+      - name: Install clang-format
+        run: command -v clang-format-18 || (sudo apt-get update && sudo apt-get install -y clang-format-18)
 
       - name: Check formatting
         run: bash scripts/checks/format.sh --check
 
   # ---------------------------------------------------------------------------
-  # Release — runs only on version tags; waits for the Linux build to pass
+  # Release: only on version tags, and only after every other job passes.
+  # ReaPack users import releases/latest/download/index.xml, so index.xml must
+  # be an asset of every release.
   # ---------------------------------------------------------------------------
   release:
     name: Publish GitHub Release
-    needs: [build-linux, build-windows]
-    runs-on: arc-runner-reaclaw
+    needs: [package, e2e-render-smoke, format-check]
+    runs-on: ubuntu-24.04
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: write
@@ -378,13 +345,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download all artifacts
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
+          name: release-files
           path: dist/
 
-      - name: List downloaded files
-        run: find dist/ -type f
+      - name: Check the tag matches the packaged version
+        run: grep -qF "/releases/download/${GITHUB_REF_NAME}/" dist/index.xml
 
       - name: Extract changelog entry for this version
         id: changelog
@@ -402,6 +369,5 @@ jobs:
           body: ${{ steps.changelog.outputs.notes }}
           draft: false
           prerelease: ${{ contains(github.ref_name, '-') }}
-          files: |
-            dist/reaper_reaclaw-linux-x86_64/reaper_reaclaw-linux-x86_64.so
-            dist/reaper_reaclaw-windows-x86_64/reaper_reaclaw-windows-x86_64.dll
+          files: dist/*
+          fail_on_unmatched_files: true

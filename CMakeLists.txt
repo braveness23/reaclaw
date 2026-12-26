@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(reaper_reaclaw VERSION 1.18.2 LANGUAGES C CXX)
+project(reaper_reaclaw VERSION 1.19.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -170,6 +170,12 @@ else()
         NOMINMAX
         SWELL_PROVIDED_BY_APP
     )
+endif()
+
+if(UNIX AND NOT APPLE)
+    # A static OpenSSL must stay private: other plugins in REAPER's process may
+    # load the system one, and mixing the two crashes.
+    target_link_options(reaper_reaclaw PRIVATE -Wl,--exclude-libs,ALL)
 endif()
 
 if(APPLE)
