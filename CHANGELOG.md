@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Security
+- **Fresh installs are private by default.** When there is no `config.json`,
+  ReaClaw now writes one that listens on `127.0.0.1` with a random API key,
+  instead of all interfaces with the published key `sk_change_me`. Existing
+  configs behave exactly as before; if yours still uses `sk_change_me`, change it.
+
 ## [1.18.2] - 2026-07-22
 
 ### Fixed

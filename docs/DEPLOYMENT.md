@@ -91,19 +91,19 @@ Copy the built extension to REAPER's `UserPlugins` directory:
 | Linux | `~/.config/REAPER/UserPlugins/reaper_reaclaw.so` |
 
 Restart REAPER. On load, ReaClaw:
-1. Creates `{ResourcePath}/reaclaw/` and writes `config.json` with defaults
+1. Creates `{ResourcePath}/reaclaw/` and writes `config.json` with a random API key
 2. Generates a self-signed TLS cert at `{ResourcePath}/reaclaw/certs/`
 3. Opens `reaclawdb.sqlite` and runs schema migrations
 4. Indexes REAPER's action catalog (~65K actions, takes ~1s)
-5. Starts the HTTPS server on `0.0.0.0:9091`
+5. Starts the HTTPS server on `127.0.0.1:9091`
 
 You should see in the REAPER console:
 ```
 ReaClaw [INFO ] [2026-04-07T...] ReaClaw 1.0.0 loading...
 ReaClaw [INFO ] [2026-04-07T...] Database: /.../.config/REAPER/reaclaw/reaclawdb.sqlite
 ReaClaw [INFO ] [2026-04-07T...] Catalog: indexed 65234 actions
-ReaClaw [INFO ] [2026-04-07T...] HTTPS server listening on 0.0.0.0:9091
-ReaClaw [INFO ] [2026-04-07T...] ReaClaw ready — https://0.0.0.0:9091
+ReaClaw [INFO ] [2026-04-07T...] HTTPS server listening on 127.0.0.1:9091
+ReaClaw [INFO ] [2026-04-07T...] ReaClaw ready — https://127.0.0.1:9091
 ```
 
 ---
@@ -112,12 +112,14 @@ ReaClaw [INFO ] [2026-04-07T...] ReaClaw ready — https://0.0.0.0:9091
 
 Config file: `{GetResourcePath()}/reaclaw/config.json`
 
-Written with defaults on first run. Edit and restart REAPER to apply changes.
+Written on first run, listening on this machine only and with a random API key.
+Edit and restart REAPER to apply changes. To copy the key, use
+**Extensions › ReaClaw › Copy API key** in REAPER.
 
 ```json
 {
   "server": {
-    "host": "0.0.0.0",
+    "host": "127.0.0.1",
     "port": 9091,
     "thread_pool_size": 4
   },
@@ -129,7 +131,7 @@ Written with defaults on first run. Edit and restart REAPER to apply changes.
   },
   "auth": {
     "type": "api_key",
-    "key": "sk_change_me"
+    "key": "sk_<64 random hex digits>"
   },
   "database": {
     "path": ""
@@ -162,10 +164,10 @@ Written with defaults on first run. Edit and restart REAPER to apply changes.
 
 | Field | Description |
 |-------|-------------|
-| `server.host` | Bind address. `"127.0.0.1"` for loopback-only; `"0.0.0.0"` for all interfaces (default) |
+| `server.host` | Bind address. `"127.0.0.1"` for this machine only (fresh installs); `"0.0.0.0"` for all interfaces (also what an existing config without this key gets) |
 | `server.port` | HTTPS port (default 9091) |
 | `auth.type` | `"api_key"` (recommended) or `"none"` (localhost dev only) |
-| `auth.key` | Shared secret — **change this before exposing to any network** |
+| `auth.key` | Shared secret, random on fresh installs. **If yours is `sk_change_me`, change it** |
 | `tls.cert_file` / `tls.key_file` | Paths to CA-signed cert/key; leave empty for auto-generated self-signed |
 | `script_security.validate_syntax` | Run `luac -p` on scripts before registration (default true) |
 | `script_security.max_script_size_kb` | Maximum Lua script body size (default 512 KB) |
@@ -180,7 +182,7 @@ Written with defaults on first run. Edit and restart REAPER to apply changes.
 
 ```bash
 # Verify the server is up (self-signed cert — use -k)
-curl -k -H "Authorization: Bearer sk_change_me" \
+curl -k -H "Authorization: Bearer <your API key>" \
     https://localhost:9091/health
 
 # Expected response:
@@ -200,8 +202,8 @@ curl -k -H "Authorization: Bearer sk_change_me" \
 
 ## Security Checklist
 
-- [ ] Change `auth.key` from `sk_change_me` to a random secret (e.g. `openssl rand -hex 32`)
-- [ ] If exposing beyond localhost, restrict with a firewall rule or set `server.host` to `"127.0.0.1"`
+- [ ] If `auth.key` is `sk_change_me` (older or hand-written configs), change it to a random secret (e.g. `openssl rand -hex 32`)
+- [ ] Keep `server.host` at `"127.0.0.1"` unless you need LAN access; if you do, restrict it with a firewall rule
 - [ ] For CA-signed TLS, set `tls.cert_file` and `tls.key_file` (Let's Encrypt, local CA, etc.)
 - [ ] Review `SECURITY.md` for the full threat model
 
@@ -293,7 +295,7 @@ By default ReaClaw logs to the REAPER console (a GUI element). On a headless mac
 mkdir -p ~/.config/REAPER/reaclaw/certs ~/.config/REAPER/reaclaw/scripts
 cat > ~/.config/REAPER/reaclaw/config.json << 'EOF'
 {
-    "server":  { "host": "0.0.0.0", "port": 9091, "thread_pool_size": 4 },
+    "server":  { "host": "127.0.0.1", "port": 9091, "thread_pool_size": 4 },
     "tls":     { "enabled": true, "generate_if_missing": true, "cert_file": "", "key_file": "" },
     "auth":    { "type": "api_key", "key": "sk_change_me" },
     "database": { "path": "" },
@@ -332,8 +334,8 @@ ReaClaw [INFO ] [2026-04-08T00:55:37Z] Database: /home/.../.config/REAPER/reacla
 ReaClaw [INFO ] [2026-04-08T00:55:37Z] Building action catalog...
 ReaClaw [INFO ] [2026-04-08T00:55:37Z] Action catalog: indexed 4 actions
 ReaClaw [INFO ] [2026-04-08T00:55:38Z] Generating self-signed TLS certificate (RSA-4096, 10yr)...
-ReaClaw [INFO ] [2026-04-08T00:55:38Z] ReaClaw ready — https://0.0.0.0:9091
-ReaClaw [INFO ] [2026-04-08T00:55:38Z] HTTPS server listening on 0.0.0.0:9091
+ReaClaw [INFO ] [2026-04-08T00:55:38Z] ReaClaw ready — https://127.0.0.1:9091
+ReaClaw [INFO ] [2026-04-08T00:55:38Z] HTTPS server listening on 127.0.0.1:9091
 ```
 
 ### Confirming REAPER fully initialized

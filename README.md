@@ -120,17 +120,13 @@ first-class verb vs. what needs an action or a script.
 #    Linux:    ~/.config/REAPER/UserPlugins/      (reaper_reaclaw-linux-x86_64.so  → reaper_reaclaw.so)
 #    macOS:    ~/Library/Application Support/REAPER/UserPlugins/   (build from source)
 
-# 2. Minimal config at {REAPER_RESOURCE_PATH}/reaclaw/config.json
-cat > config.json <<'JSON'
-{
-  "server": { "port": 9091 },
-  "tls":    { "enabled": true, "generate_if_missing": true },
-  "auth":   { "type": "api_key", "key": "sk_change_me" }
-}
-JSON
+# 2. Restart REAPER. ReaClaw writes its own config with a random API key and
+#    listens on this machine only. Copy the key from REAPER's menu:
+#    Extensions > ReaClaw > Copy API key
+KEY="sk_..."
 
-# 3. Restart REAPER, then say hello:
-curl -sk -H "Authorization: Bearer sk_change_me" https://localhost:9091/health
+# 3. Say hello:
+curl -sk -H "Authorization: Bearer $KEY" https://localhost:9091/health
 ```
 
 Prefer to drive it without writing requests by hand? There's a [**Python MCP
@@ -145,35 +141,35 @@ context.
 **Build a track and ask how it sounds:**
 ```bash
 # Create a track, drop an audio file on it
-curl -sk -X POST -H "Authorization: Bearer sk_change_me" \
+curl -sk -X POST -H "Authorization: Bearer $KEY" \
   https://localhost:9091/state/tracks -d '{"create":[{"name":"Lead Vox","color":"#33cc88"}]}'
 
-curl -sk -X POST -H "Authorization: Bearer sk_change_me" \
+curl -sk -X POST -H "Authorization: Bearer $KEY" \
   https://localhost:9091/state/items \
   -d '{"create":[{"track":0,"position":0,"file":"/audio/vox.wav"}]}'
 
 # Now let the agent listen to it
-curl -sk -H "Authorization: Bearer sk_change_me" \
+curl -sk -H "Authorization: Bearer $KEY" \
   "https://localhost:9091/analysis/item/0?measures=loudness,spectral" | jq
 ```
 
 **Render a picture of it for a human to glance at:**
 ```bash
-curl -sk -H "Authorization: Bearer sk_change_me" \
+curl -sk -H "Authorization: Bearer $KEY" \
   "https://localhost:9091/analysis/item/0/visualize?type=spectrum&width=640&height=200" \
   | jq -r '.image.base64' | base64 -d > spectrum.png
 ```
 
 **Run a whole setup as one atomic, undoable sequence:**
 ```bash
-curl -sk -X POST -H "Authorization: Bearer sk_change_me" \
+curl -sk -X POST -H "Authorization: Bearer $KEY" \
   https://localhost:9091/execute/sequence \
   -d '{"steps":[{"id":40297},{"id":40289},{"id":1013}],"stop_on_failure":true}'
 ```
 
 **When there's no verb for it, the agent writes Lua and ReaClaw registers it natively:**
 ```bash
-curl -sk -X POST -H "Authorization: Bearer sk_change_me" \
+curl -sk -X POST -H "Authorization: Bearer $KEY" \
   https://localhost:9091/scripts/register \
   -d '{"name":"parallel_comp","script":"local tr = ..."}'
 # → { "action_id": "_parallel_comp_a1b2c3" }  ← now a real, runnable REAPER action
