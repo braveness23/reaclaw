@@ -704,10 +704,11 @@ surface, plus a new audio-in path via REAPER's own ReaStream plugin.
 - [ ] **Ask Anthropic** about Claude subscription login (Dave).
 
 **Installers (v1.19.0)**
-- [ ] Safe first-run config: localhost, random API key (#143).
-- [ ] `ReaClaw.ReaperPkg` + ReaPack `index.xml` for Linux x86_64/aarch64 and Windows x64;
+- [x] Safe first-run config: localhost, random API key (#143).
+- [x] `ReaClaw.ReaperPkg` + ReaPack `index.xml` for Linux x86_64/aarch64 and Windows x64;
       releases wait for the smoke test (#142).
-- [ ] Test install, upgrade and uninstall in real REAPER, on Linux and Windows.
+- [ ] Test in real REAPER: package install works on Linux aarch64 (2026-12-26); still to do are
+      upgrade, uninstall, ReaPack import, and anything on Windows.
 - [ ] macOS: get a Mac ready, add the `build-macos` CI job, test unsigned install.
 - [ ] Decide how the chat backend + Node runtime get installed.
 
