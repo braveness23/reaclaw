@@ -15,11 +15,14 @@ if [ "$(printf '%s\n' "$NEWEST" "$MAX_GLIBC" | sort -V | tail -1)" != "$MAX_GLIB
     echo "error: $SO needs glibc $NEWEST, newer than $MAX_GLIBC" >&2
     exit 1
 fi
-if ! readelf --dyn-syms -W "$SO" | grep -q ' ReaperPluginEntry$'; then
+# Captured first: grep -q exits early, and under pipefail readelf's SIGPIPE
+# would read as "no match".
+DEFINED="$(readelf --dyn-syms -W "$SO" | awk '$7 != "UND" {print $8}')"
+if ! grep -qx 'ReaperPluginEntry' <<<"$DEFINED"; then
     echo "error: $SO does not export ReaperPluginEntry" >&2
     exit 1
 fi
-if readelf --dyn-syms -W "$SO" | awk '$7 != "UND"' | grep -qE ' SSL_(new|read|CTX_new)$'; then
+if grep -qE '^SSL_(new|read|CTX_new)(@|$)' <<<"$DEFINED"; then
     echo "error: $SO exports its OpenSSL symbols, which can clash with other plugins" >&2
     exit 1
 fi
