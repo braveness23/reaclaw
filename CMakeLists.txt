@@ -172,6 +172,12 @@ else()
     )
 endif()
 
+if(UNIX AND NOT APPLE)
+    # A static OpenSSL must stay private: other plugins in REAPER's process may
+    # load the system one, and mixing the two crashes.
+    target_link_options(reaper_reaclaw PRIVATE -Wl,--exclude-libs,ALL)
+endif()
+
 if(APPLE)
     # REAPER extensions on macOS are flat bundles — no versioned dylib name
     set_target_properties(reaper_reaclaw PROPERTIES

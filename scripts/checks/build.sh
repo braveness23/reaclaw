@@ -14,6 +14,12 @@ fi
 
 CMAKE_ARGS=(-B build -DCMAKE_BUILD_TYPE=Release)
 
+# Release builds: link the static OpenSSL from scripts/package/build-openssl.sh
+# so the extension doesn't depend on the user's distro having OpenSSL 3.
+if [ -n "${REACLAW_STATIC_OPENSSL:-}" ]; then
+    CMAKE_ARGS+=(-DOPENSSL_ROOT_DIR="$REACLAW_STATIC_OPENSSL" -DOPENSSL_USE_STATIC_LIBS=ON)
+fi
+
 # Transparent speedup, local or CI: if ccache is on PATH, use it. CI's runner
 # image has it baked in; locally it's opt-in (apt/brew install ccache).
 if command -v ccache >/dev/null 2>&1; then
