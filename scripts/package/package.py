@@ -20,8 +20,9 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-REPO_URL = "https://github.com/braveness23/reaclaw"
-AUTHOR = "braveness23"
+REPO_URL = "https://github.com/reaclaw/reaclaw"
+SITE_URL = "https://reaclaw.org"
+AUTHOR = "ReaClaw"
 
 # asset name, ReaperPkg folder, ReaPack platforms, file magic, required
 #
@@ -82,10 +83,10 @@ def write_index(out, version, binaries, previous):
         "reapack",
         name="reaclaw.ext",
         type="extension",
-        desc="ReaClaw: REST API for driving REAPER from AI agents and scripts",
+        desc="ReaClaw: a REST API inside REAPER",
     )
     metadata = ET.SubElement(package, "metadata")
-    ET.SubElement(metadata, "link", rel="website").text = REPO_URL
+    ET.SubElement(metadata, "link", rel="website").text = SITE_URL
 
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     release = ET.SubElement(package, "version", name=version, author=AUTHOR, time=now)

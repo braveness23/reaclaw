@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # install-runner.sh — install/upgrade the in-cluster GitHub Actions runner scale
-# set for braveness23/reaclaw (label: arc-runner-reaclaw). The GitHub token is
+# set for reaclaw/reaclaw (label: arc-runner-reaclaw). The GitHub token is
 # read from $GITHUB_PAT (or the first arg) and stored only as a k8s Secret —
 # never written to git.
 #
 #   GITHUB_PAT=ghp_xxx deploy/scripts/install-runner.sh
 #
-# The PAT needs access to braveness23/reaclaw (classic: repo scope; or a
+# The PAT needs access to reaclaw/reaclaw (classic: repo scope; or a
 # fine-grained token with Actions + Administration read/write on that repo).
 #
 # Prereqs: the ARC controller is already installed in the cluster (namespace

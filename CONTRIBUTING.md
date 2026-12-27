@@ -28,7 +28,7 @@ CMake 3.20+ required on all platforms.
 
 ```bash
 # Clone
-git clone https://github.com/braveness23/reaclaw.git
+git clone https://github.com/reaclaw/reaclaw.git
 cd reaclaw
 
 # Configure (Linux/macOS)

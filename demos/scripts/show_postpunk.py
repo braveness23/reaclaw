@@ -5,7 +5,7 @@ built from nothing, live, over the ReaClaw API. The brief: drums that make
 music instead of keeping time; repetition as bliss; a bass that dances with
 the kick.
 
-The instruments (all sampled hardware, kb6.de archive via Dave's library):
+The instruments (all sampled hardware, kb6.de archive):
   * Oberheim DMX      — New Order's drum machine (kick/snare/hats/clap/crash)
   * Simmons SDS5      — the hexagon electronic toms, tuned like a melody
   * Star Inst. Synare — the electric 'pew' that answers the snare

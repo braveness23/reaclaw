@@ -2,20 +2,21 @@
 
 ## Bug reports and feature requests
 
-Use the [issue tracker](https://github.com/braveness23/reaclaw/issues).
+Use the [issue tracker](https://github.com/reaclaw/reaclaw/issues).
 Check existing issues before opening a new one.
 
 ## Questions about usage or configuration
 
-Open a [GitHub Discussion](https://github.com/braveness23/reaclaw/discussions).
+Open an [issue](https://github.com/reaclaw/reaclaw/issues).
 Include your platform, REAPER version, and ReaClaw version (`GET /health`).
 
 ## Documentation
 
-- [API reference](docs/API.md)
-- [Deployment guide](docs/DEPLOYMENT.md)
-- [MCP integration guide](docs/MCP.md)
-- [Usage examples](docs/EXAMPLES.md)
+- [reaclaw.org](https://reaclaw.org)
+- [API reference](../docs/API.md)
+- [Deployment guide](../docs/DEPLOYMENT.md)
+- [MCP integration guide](../docs/MCP.md)
+- [Usage examples](../docs/EXAMPLES.md)
 
 ## Security issues
 

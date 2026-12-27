@@ -1,4 +1,4 @@
-# Helm values for a gha-runner-scale-set bound to braveness23/reaclaw.
+# Helm values for a gha-runner-scale-set bound to reaclaw/reaclaw.
 #
 # Runner scale sets are repo-scoped, so ReaClaw needs its own set (the
 # arc-runner-omega / arc-runner-omega-private sets only serve their repos). This
@@ -14,7 +14,7 @@
 #     oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set \
 #     --version 0.14.0 -n arc-runners -f deploy/runner/values.yaml
 
-githubConfigUrl: https://github.com/braveness23/reaclaw
+githubConfigUrl: https://github.com/reaclaw/reaclaw
 
 # Pre-created secret (made by install-runner.sh), so no token lives in git.
 githubConfigSecret: arc-runner-reaclaw-github-secret
@@ -32,7 +32,7 @@ template:
   spec:
     containers:
       - name: runner
-        image: ghcr.io/braveness23/reaclaw-ci-runner:latest
+        image: ghcr.io/reaclaw/reaclaw-ci-runner:latest
         # Don't rely on the Helm chart's default pull policy for a :latest
         # tag -- ci.yml's runner-image job pushes a fresh :latest whenever
         # .github/runner-image/Dockerfile changes, gated (needs:) ahead of

@@ -128,7 +128,7 @@ def main():
                       "FX & Automation — one API, every plugin", 4.0)
     body = make_body(marks)
     end = make_card(f"{WORK}/end.mp4", "ReaClaw",
-                    "github.com/braveness23/reaclaw", 3.5)
+                    "reaclaw.org", 3.5)
 
     listfile = f"{WORK}/concat.txt"
     with open(listfile, "w") as f:

@@ -26,7 +26,7 @@ issues* at the bottom.
 
 ## Decisions taken (2026-06-20)
 
-Dave settled the direction before implementation:
+The maintainer settled the direction before implementation:
 
 1. **Tiered coverage** — add direct commands for common objects (track create/
    name/color/folder, add named FX, routing, batch writes, selection write) and
@@ -162,7 +162,7 @@ API calls, hits render, and gets back audio — using REAPER's whole ecosystem
 (ReaEQ/ReaComp/ReaFIR, time-stretch, every render format) as library functions it
 never had to write.
 
-The durable insight (Dave, 2026-06-24): *audio doesn't make sound-pressure waves
+The durable insight (2026-06-24): *audio doesn't make sound-pressure waves
 until a listener plays it* — every upstream step (compose, edit, mix, master,
 render) is pure data at compute speed. The realtime path (null sink + screen
 capture) is only for when a human must see/hear it live, or for a **video**; it's
@@ -179,7 +179,7 @@ headless Pi rig — already works through the Lua escape hatch
 (`GetSetProjectInfo_String` RENDER_* + action 41824). The scope of making it
 first-class (a `/render` verb that hides the `RENDER_FORMAT` blob, project
 save/load, async render jobs, CI) is **Epic 6** in `ReaClaw_ROADMAP.md` →
-[#32](https://github.com/braveness23/reaclaw/issues/32), children #33–#36.
+[#32](https://github.com/reaclaw/reaclaw/issues/32), children #33–#36.
 
 > Unlike Q1–Q8 (perception/learning), Q9 is the *production* half. It leans on the
 > existing control verbs (tracks, MIDI, FX, automation, routing) as its
@@ -190,13 +190,13 @@ save/load, async render jobs, CI) is **Epic 6** in `ReaClaw_ROADMAP.md` →
 
 The agent shouldn't have to commit a move blind. Let it hold two versions of a
 thing side by side — a *before* and an *after*, two takes, two FX settings, two
-mixes — and compare them on the same footing, then pick (or let Dave pick).
+mixes — and compare them on the same footing, then pick (or let the maintainer pick).
 
-The durable insight (Dave, 2026-06-24): the agent can already **act**, **see**,
+The durable insight (2026-06-24): the agent can already **act**, **see**,
 and **hear**, but it lacks **taste** — and taste is fundamentally *comparative*.
 A/B is the smallest primitive that turns "I made a change" into "I made a change
 and it's *better*." It's the substrate for a maker/critic split (one pass makes a
-move, a second pass judges it cold) and for learning *Dave's* preferences over
+move, a second pass judges it cold) and for learning *the maintainer's* preferences over
 time, not generic "good" ones.
 
 Deliberately unscoped — what "A" and "B" even are, and what we compare on, is the
@@ -206,9 +206,9 @@ design conversation, not decided here. Candidate axes to discuss later:
   param settings, two render outputs, two whole mixes.
 - **How it's compared:** numeric deltas (LUFS / true-peak / spectral tilt /
   stereo width / crest factor), a visual diff (leans on Q4's A/B image diff), a
-  blind listen-and-call, or a preference captured from Dave's reaction.
+  blind listen-and-call, or a preference captured from the maintainer's reaction.
 - **What's remembered:** a single comparison is throwaway; the *accumulation* of
-  "Dave preferred B because it was darker" is what compounds into taste (ties to
+  "the maintainer preferred B because it was darker" is what compounds into taste (ties to
   Q8 learned suggestions).
 
 > **Cross-link:** builds directly on the **snapshot layer** (below) and **Q4**'s
@@ -219,7 +219,7 @@ design conversation, not decided here. Candidate axes to discuss later:
 ### Q11 — In-REAPER terminal channel back to the agent
 
 > **Replaced (2026-09-27)** by the chat panel — Epic 7 in `ReaClaw_ROADMAP.md`, issue
-> [#130](https://github.com/braveness23/reaclaw/issues/130), TECH_DECISIONS §28. Instead of
+> [#130](https://github.com/reaclaw/reaclaw/issues/130), TECH_DECISIONS §28. Instead of
 > relaying messages to an outside agent, ReaClaw runs the agent itself.
 
 Every idea above is one-directional: the agent perceives and acts, the human
@@ -236,7 +236,7 @@ endpoints for an agent to poll/stream pending human messages and push replies
 back, following the existing `/events` + `/events/stream` SSE shape (issue #31,
 `src/handlers/events.{h,cpp}`).
 
-Filed as [#118](https://github.com/braveness23/reaclaw/issues/118) with open
+Filed as [#118](https://github.com/reaclaw/reaclaw/issues/118) with open
 questions on persistence (db-backed history vs. an in-memory ring buffer like
 the events feed) and whether it's a single global channel or per-agent-session.
 
@@ -268,9 +268,9 @@ defer to the (more grounded) issues.
 | Q6 discover-before-generate | **Largely done/owned** — #4 (closed), #10, #9 |
 | Q7 musical probes | **New** |
 | Q8 learned suggestions | **New** |
-| Q9 programmatic production / render engine | **New** — a third half; → Epic 6 ([#32](https://github.com/braveness23/reaclaw/issues/32)), children #33–#36 |
+| Q9 programmatic production / render engine | **New** — a third half; → Epic 6 ([#32](https://github.com/reaclaw/reaclaw/issues/32)), children #33–#36 |
 | Q10 A/B comparison ("taste" loop) | **New** — builds on the snapshot layer + Q4; feeds Q8 |
-| Q11 in-REAPER terminal channel | **New** — filed as [#118](https://github.com/braveness23/reaclaw/issues/118) |
+| Q11 in-REAPER terminal channel | **New** — filed as [#118](https://github.com/reaclaw/reaclaw/issues/118) |
 
 Gating dependency: **#7's coverage-philosophy decision** (action-runner vs
 structured REST data model) shapes how Q2 lands and how Q7's "project"

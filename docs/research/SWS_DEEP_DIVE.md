@@ -238,7 +238,7 @@ slots.
 - **API signatures drift.** The `NF_`/`BR_` loudness functions have had v1/v2
   variants; confirm names/args against the installed build before wiring a probe.
 - **Cross-platform.** SWS runs on the Linux/aarch64 rig, so SWS-backed features
-  are viable on the production target, not just on Dave's Windows REAPER.
+  are viable on the production target, not just on Windows REAPER.
 
 ---
 

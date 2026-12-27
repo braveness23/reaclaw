@@ -186,7 +186,7 @@ no aarch64 binary release exists upstream past 0.5.1), installed as both
 confirmed rendering real audio from two sample libraries
 (`~/studio/samples/sfz/SplendidGrandPiano/`, `~/studio/samples/sfz/Terkelsen.Marimba/`)
 via the standalone `sfizz_render --sfz ... --midi ... --wav ...` CLI tool
-(also built from the same source tree). On Dave's real desktop (not this
+(also built from the same source tree). On a real desktop (not this
 Xvfb rig) the GUI file-load path should work normally — worth a one-time
 manual check there before assuming it's broken everywhere.
 

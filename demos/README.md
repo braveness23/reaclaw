@@ -157,9 +157,8 @@ Gotchas specific to this one:
 `scripts/show_postpunk.py` + `scripts/post_postpunk.py` + `scripts/gen_postpunk.py`
 (built 2026-07-11) — drums in the school of **Stephen Morris** (Joy Division /
 New Order) and **Kevin Haskins** (Bauhaus / Tones on Tail): the drums carry
-the song instead of keeping time. Period-correct sampled hardware from Dave's
-Drive audio library (`Audio Media Library/3rd Party/Drum Machine Samples`,
-kb6.de archive): **Oberheim DMX** kick/snare/hats/clap/crash, **Simmons SDS5**
+the song instead of keeping time. Period-correct sampled hardware from the
+kb6.de archive: **Oberheim DMX** kick/snare/hats/clap/crash, **Simmons SDS5**
 toms as a four-pad melodic voice, **Star Instruments Synare 3** answering the
 snare. The bass is a Karplus-Strong plucked string synthesized offline by
 `gen_postpunk.py` (two voices detuned ±0.12% ≈ a chorus pedal, octave-down

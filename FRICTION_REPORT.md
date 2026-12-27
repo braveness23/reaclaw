@@ -124,7 +124,7 @@ Project:    C minor, 95 BPM, 4 bars (~10.1s), looped
 Tracks:     Bass (Surge XT, center), Pad (Surge XT + Dragonfly Hall, -20% L), Lead (Surge XT, +25% R)
 Harmony:    Cm7 → Gm7 → Cm7 → Abmaj7
 Melody:     C minor pentatonic, climbing to C5 resolution at bar 4
-Render:     /home/dave/studio/renders/drafts/friction_test_v2.wav
+Render:     /home/you/studio/renders/drafts/friction_test_v2.wav
             pcm_s24le, 44100 Hz, stereo, peak -12.9 dBFS
 ```
 

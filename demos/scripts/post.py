@@ -36,7 +36,7 @@ SIZE = "1920x1080"
 TITLE_TEXT = "ReaClaw"
 TITLE_SUB = "an AI-native REST API inside REAPER"
 END_TEXT = "ReaClaw"
-END_SUB = "github.com/braveness23/reaclaw"
+END_SUB = "reaclaw.org"
 
 
 def sh(*args):
