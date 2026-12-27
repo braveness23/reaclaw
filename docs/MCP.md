@@ -1,6 +1,6 @@
 # ReaClaw MCP Integration
 
-ReaClaw exposes a REST+JSON API. This document explains how to configure it as a set of MCP tools so AI agents (including Sparky via OpenClaw) can control REAPER natively.
+ReaClaw exposes a REST+JSON API. This document explains how to configure it as a set of MCP tools so AI agents can control REAPER natively.
 
 ReaClaw is not an MCP server itself — it speaks plain HTTPS/JSON. The MCP layer is a thin wrapper that maps MCP tool calls to ReaClaw API requests. This can be done via:
 
@@ -194,7 +194,7 @@ Register an agent-generated Lua ReaScript as a custom REAPER action.
 
 ## OpenClaw Configuration
 
-To use ReaClaw with Sparky via OpenClaw, define the tools above in Sparky's context and call ReaClaw's HTTPS API directly from skill code.
+To use ReaClaw with an OpenClaw agent, define the tools above in the agent's context and call ReaClaw's HTTPS API directly from skill code.
 
 ### Example skill (`~/.openclaw/workspace/skills/reaclaw/SKILL.md`)
 

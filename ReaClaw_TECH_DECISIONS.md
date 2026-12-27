@@ -272,7 +272,7 @@ and routing all had to be coerced out of parameterless action IDs or hand-writte
 Lua, costing 146 calls and many dead ends. Mirroring the entire ~865-function
 SDK as REST is the opposite mistake: a large, low-value maintenance surface.
 Tiered coverage targets the common 20% with typed verbs while keeping the action
-and Lua layers for everything else. Settled with Dave on 2026-06-20 (resolves the
+and Lua layers for everything else. Settled with the maintainer on 2026-06-20 (resolves the
 open question in issue #7). See `ReaClaw_IDEAS.md` and the Phase 4 checklist.
 
 **Graduated to verbs (Epic #16, v1.3.0):** markers/regions, tempo/time-signature
@@ -447,7 +447,7 @@ for offline rendering, and an ephemeral CI container never accumulates the
 30/60-day eval clock a persistent install would. This is why the smoke test
 (`.github/workflows/ci.yml`'s `e2e-render-smoke` job, `demos/scripts/
 ci_smoke_test.py`) downloads and installs REAPER fresh per run rather than
-needing Dave's personal license baked into the runner image — avoiding both a
+needing the maintainer's personal license baked into the runner image — avoiding both a
 licensing concern and a shared-runner-image change.
 
 **CI E2E smoke test needs `reaper.ini`'s `[verchk]` timestamp pre-seeded, or
@@ -884,7 +884,7 @@ couldn't.
 
 **Providers at first:** Anthropic (API key), LiteLLM and OpenRouter (base URL + key, through
 the OpenAI-compatible client). **No Claude subscription (claude.ai) login for now** — the
-Agent SDK terms don't allow third-party apps to offer it without Anthropic's OK. Dave is
+Agent SDK terms don't allow third-party apps to offer it without Anthropic's OK. The maintainer is
 asking; the code leaves room to add it. Naming follows the SDK's rules: "ReaClaw Chat",
 "Powered by Claude" is fine, "Claude Code" isn't.
 
@@ -935,7 +935,7 @@ native installers (NSIS, `.pkg`, tarball + script).
 - **ReaperPkg** (REAPER 7.86+): a zip with one folder per OS and architecture. REAPER picks
   the right files and can uninstall them.
 - **ReaPack**: updates, and REAPER versions before 7.86. People import
-  `https://github.com/braveness23/reaclaw/releases/latest/download/index.xml` once.
+  `https://github.com/reaclaw/reaclaw/releases/latest/download/index.xml` once.
 
 | Target | Built on | Folder / ReaPack platform |
 |---|---|---|

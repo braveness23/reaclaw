@@ -90,14 +90,14 @@ TEST_F(DBTest, ExecutionHistoryInsertAndQuery) {
     db.query(
         "INSERT INTO execution_history(type, target_id, agent_id, status, error) "
         "VALUES(?1,?2,?3,?4,?5)",
-        {"action", "40285", "sparky", "success", ""});
+        {"action", "40285", "my-agent", "success", ""});
 
     auto rows = db.query(
         "SELECT type, target_id, agent_id, status FROM execution_history", {});
     ASSERT_EQ(rows.size(), 1u);
     EXPECT_EQ(rows[0].at("type"),      "action");
     EXPECT_EQ(rows[0].at("target_id"), "40285");
-    EXPECT_EQ(rows[0].at("agent_id"),  "sparky");
+    EXPECT_EQ(rows[0].at("agent_id"),  "my-agent");
     EXPECT_EQ(rows[0].at("status"),    "success");
 }
 
@@ -111,7 +111,7 @@ TEST_F(DBTest, ExecutionHistoryTargetNameRoundTrips) {
     db.query(
         "INSERT INTO execution_history(type, target_id, target_name, agent_id, status, error) "
         "VALUES(?1,?2,?3,?4,?5,?6)",
-        {"action", "40702", "Track: Insert new track", "sparky", "success", ""});
+        {"action", "40702", "Track: Insert new track", "my-agent", "success", ""});
 
     auto rows = db.query(
         "SELECT target_id, target_name FROM execution_history", {});

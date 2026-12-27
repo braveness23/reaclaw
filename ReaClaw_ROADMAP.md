@@ -47,19 +47,19 @@ What remains is everything below.
 
 | # | Epic | Half | Sources | Issue |
 |---|------|------|---------|-------|
-| 1 | Tier-A control verbs ✅ *done (v1.3.0)* | Control | API_ANALYSIS Tier A | [#16](https://github.com/braveness23/reaclaw/issues/16) |
-| 2 | Tier-B/C content manipulation ✅ *Tier-B done (v1.4.0); Tier-C deferred* | Control | API_ANALYSIS Tiers B/C | [#17](https://github.com/braveness23/reaclaw/issues/17) |
-| 3 | Audio perception ("hears itself") ✅ *done (v1.5.0); onset/density deferred* | Perception | IDEAS Q1, Q3 | [#18](https://github.com/braveness23/reaclaw/issues/18) |
-| 4 | Visual perception & musical probes ✅ *done (v1.6.0); A/B diff lands with the snapshot layer* | Perception | IDEAS Q4, Q5, Q7 | [#19](https://github.com/braveness23/reaclaw/issues/19) |
-| 5 | Learned suggestions (the moat) ✅ *done; pairwise layer + snapshot/diff. Heavier mining deferred* | Learning | IDEAS Q8 | [#20](https://github.com/braveness23/reaclaw/issues/20) |
-| 6 | Programmatic production — headless offline render engine ✅ *done (v1.8.0–v1.15.0): render (v1.8.0), project lifecycle (v1.9.0), async jobs (v1.14.0), CI E2E (v1.15.0)* | Production | IDEAS Q9 | [#32](https://github.com/braveness23/reaclaw/issues/32) |
+| 1 | Tier-A control verbs ✅ *done (v1.3.0)* | Control | API_ANALYSIS Tier A | [#16](https://github.com/reaclaw/reaclaw/issues/16) |
+| 2 | Tier-B/C content manipulation ✅ *Tier-B done (v1.4.0); Tier-C deferred* | Control | API_ANALYSIS Tiers B/C | [#17](https://github.com/reaclaw/reaclaw/issues/17) |
+| 3 | Audio perception ("hears itself") ✅ *done (v1.5.0); onset/density deferred* | Perception | IDEAS Q1, Q3 | [#18](https://github.com/reaclaw/reaclaw/issues/18) |
+| 4 | Visual perception & musical probes ✅ *done (v1.6.0); A/B diff lands with the snapshot layer* | Perception | IDEAS Q4, Q5, Q7 | [#19](https://github.com/reaclaw/reaclaw/issues/19) |
+| 5 | Learned suggestions (the moat) ✅ *done; pairwise layer + snapshot/diff. Heavier mining deferred* | Learning | IDEAS Q8 | [#20](https://github.com/reaclaw/reaclaw/issues/20) |
+| 6 | Programmatic production — headless offline render engine ✅ *done (v1.8.0–v1.15.0): render (v1.8.0), project lifecycle (v1.9.0), async jobs (v1.14.0), CI E2E (v1.15.0)* | Production | IDEAS Q9 | [#32](https://github.com/reaclaw/reaclaw/issues/32) |
 
 **All six roadmap epics are complete.** The shared
 **snapshot / state-diff layer** built as #20's prep also retro-unlocks the one #19
 sliver (A/B visual diff).
 
 **A sixth epic opens a new third half — _production_.** Epic 6
-([#32](https://github.com/braveness23/reaclaw/issues/32)) makes ReaClaw a
+([#32](https://github.com/reaclaw/reaclaw/issues/32)) makes ReaClaw a
 headless, API-driven **offline audio render engine**: build a composition through
 the API, render it to a mastered file *faster than real time, with no audio
 device*. Proven 2026-06-24 — a 7-track API-built groove rendered offline in
@@ -94,7 +94,7 @@ the next) still applies.
 
 ## 3. The five epics
 
-### Epic 1 — Tier-A control verbs ([#16](https://github.com/braveness23/reaclaw/issues/16))
+### Epic 1 — Tier-A control verbs ([#16](https://github.com/reaclaw/reaclaw/issues/16))
 
 High-ROI, SDK-confirmed, thin REST layer. Undo grouping (`Undo_BeginBlock2/EndBlock2` +
 undo/redo verbs); markers & regions (`/state/markers`); tempo/time-sig map + beat↔time
@@ -103,7 +103,7 @@ envelope automation write; send extended props (mute/phase/mono/sendmode); proje
 (dirty/length/notes); MIDI section catalog (`?section=midi_editor`); catalog
 `interactive`/`modal` flag; `/capabilities` additions (markers, tempo, undo status).
 
-### Epic 2 — Tier-B/C content manipulation ([#17](https://github.com/braveness23/reaclaw/issues/17))
+### Epic 2 — Tier-B/C content manipulation ([#17](https://github.com/reaclaw/reaclaw/issues/17))
 
 Items are read-only today. Item CRUD (create/move/split/trim/delete); audio source
 metadata (`GetMediaSource*`); take properties (vol/pan/pitch/rate); track extras
@@ -111,14 +111,14 @@ metadata (`GetMediaSource*`); take properties (vol/pan/pitch/rate); track extras
 per-project ext state. Tier-C (take FX, MIDI note CRUD, multi-project) deferred within the
 epic.
 
-### Epic 3 — Audio perception: the agent hears itself ([#18](https://github.com/braveness23/reaclaw/issues/18))
+### Epic 3 — Audio perception: the agent hears itself ([#18](https://github.com/reaclaw/reaclaw/issues/18))
 
 The headline differentiator. Built-in audio analysis (track peak metering via
 `Track_GetPeakInfo` as the cheap first step; loudness/true-peak/RMS/spectral/onsets/clip),
 always available; consequence-aware hints (~10–20 hand-authored invariants) inline on
 mutating responses. Results tagged exact-introspection vs. estimated-DSP with confidence.
 
-### Epic 4 — Visual perception & musical probes ([#19](https://github.com/braveness23/reaclaw/issues/19))
+### Epic 4 — Visual perception & musical probes ([#19](https://github.com/reaclaw/reaclaw/issues/19))
 
 When a picture beats numbers, and for musical attributes analysis can't cheaply derive.
 Audio visualization (spectrogram/EQ-curve/loudness-contour/waveform) with a machine-readable
@@ -128,7 +128,7 @@ the raw capability is already proven and baked into the Skill); musical-attribut
 counterpart of an action"). Also absorbs the remaining `/screenshot` + recipes slivers from
 #9/#10.
 
-### Epic 5 — Learned suggestions: the compounding moat ([#20](https://github.com/braveness23/reaclaw/issues/20))
+### Epic 5 — Learned suggestions: the compounding moat ([#20](https://github.com/reaclaw/reaclaw/issues/20))
 
 Mine `(call → result → correction)` history for "after X, agents usually do Y"; surface as
 suggestions tagged *learned* with confidence. **Local-first, opt-in, never phones home.**
@@ -136,7 +136,7 @@ Distinct from Epic 3's hand-authored hints though they share the suggestion chan
 
 ---
 
-### Epic 6 — Programmatic production: the headless render engine ([#32](https://github.com/braveness23/reaclaw/issues/32))
+### Epic 6 — Programmatic production: the headless render engine ([#32](https://github.com/reaclaw/reaclaw/issues/32))
 
 A new **third half** of the project beside control and perception. REAPER, driven
 entirely through the API and rendered **offline**, becomes a deterministic
@@ -147,15 +147,15 @@ audio (~20×+ real time)**; the headless rig and scripts are in `demos/`. It wor
 today through the Lua escape hatch (`GetSetProjectInfo_String` RENDER_* + render
 action `41824`); the epic makes it first-class:
 
-- **`/render`** ([#33](https://github.com/braveness23/reaclaw/issues/33)) — offline
+- **`/render`** ([#33](https://github.com/reaclaw/reaclaw/issues/33)) — offline
   render to file, hiding REAPER's `RENDER_FORMAT` base64 blob behind
   `{format, srate, bit_depth, channels, bounds, output, normalize?}`.
-- **Project save/load/open** ([#34](https://github.com/braveness23/reaclaw/issues/34))
+- **Project save/load/open** ([#34](https://github.com/reaclaw/reaclaw/issues/34))
   — persist & version compositions (`.rpp`).
-- **Async render jobs** ([#35](https://github.com/braveness23/reaclaw/issues/35)) —
+- **Async render jobs** ([#35](https://github.com/reaclaw/reaclaw/issues/35)) —
   long renders return a job id + pollable status; this is the standing
   *long-render UX* open question, finally owned.
-- **CI / pipeline** ([#36](https://github.com/braveness23/reaclaw/issues/36)) — the
+- **CI / pipeline** ([#36](https://github.com/reaclaw/reaclaw/issues/36)) — the
   headless render as both an E2E smoke test (the act of rendering *is* the test)
   and a release artifact; productionizes `demos/`.
 - Stems, regions, and batch/parametric render presets live within the epic.
@@ -169,7 +169,7 @@ production never needs sound-pressure waves until a listener plays the file.
 
 ---
 
-### Epic 7 — Chat panel inside REAPER + installers ([#130](https://github.com/braveness23/reaclaw/issues/130))
+### Epic 7 — Chat panel inside REAPER + installers ([#130](https://github.com/reaclaw/reaclaw/issues/130))
 
 Started 2026-09-27. So far ReaClaw has been something *another* agent drives. This adds a
 chat panel inside REAPER — like Claudian in Obsidian — for people who want AI help in REAPER
@@ -180,7 +180,7 @@ calls a model, but ReaClaw now ships a separate backend process that does (TECH_
 - **Try it first.** Test 1: a web view inside a REAPER dock on Windows, macOS and Linux,
   pushed hard on the docking cases that killed the v1.1.0 dock (if it can't be made solid,
   use a floating window everywhere). Test 2: the TS backend + Node runtime running on all
-  five targets, and whether we're allowed to bundle the Agent SDK. Dave asks Anthropic about
+  five targets, and whether we're allowed to bundle the Agent SDK. The maintainer asks Anthropic about
   Claude subscription login.
 - **Installers (v1.19.0).** One ReaperPkg plus a ReaPack index, covering Linux
   x86_64/aarch64 and Windows x64. macOS is stubbed until there's a Mac to test on.
@@ -219,7 +219,7 @@ parked for an actual 2.0.
 ## 5. Open questions (kept implementation-agnostic)
 
 - **Long-render UX. ✅ Resolved (v1.14.0).** `async: true` on `POST /render` +
-  `GET/DELETE /render/jobs/{id}` ([#35](https://github.com/braveness23/reaclaw/issues/35)) —
+  `GET/DELETE /render/jobs/{id}` ([#35](https://github.com/reaclaw/reaclaw/issues/35)) —
   explicit caller-chosen flag, not an auto-inline heuristic. Does not make other
   endpoints stay responsive during an active render (documented limitation,
   `ReaClaw_TECH_DECISIONS.md` §23) — chunked rendering would be needed for that

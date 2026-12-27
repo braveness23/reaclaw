@@ -26,7 +26,7 @@ ReaClaw is a native C++ REAPER extension that embeds an HTTPS server inside REAP
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│  AI Agents (Claude, Sparky, custom, curl)                        │
+│  AI Agents (Claude, OpenClaw, custom, curl)                        │
 └────────────────────────┬─────────────────────────────────────────┘
                          │  HTTPS / REST+JSON
                          ▼
@@ -337,7 +337,7 @@ Returns the single action matching the given numeric ID. Returns 404 if not foun
 {
   "project": {
     "name": "MySession.rpp",
-    "path": "/Users/dave/Documents/REAPER Projects/MySession.rpp",
+    "path": "/Users/you/Documents/REAPER Projects/MySession.rpp",
     "bpm": 120.0,
     "time_signature": "4/4",
     "cursor_position": 15.523
@@ -506,7 +506,7 @@ Response on success:
 {
   "action_id": "_parallel_comp_drums_a1b2c3",
   "registered": true,
-  "script_path": "/Users/dave/.../reaclaw/scripts/_parallel_comp_drums_a1b2c3.lua"
+  "script_path": "/Users/you/.../reaclaw/scripts/_parallel_comp_drums_a1b2c3.lua"
 }
 ```
 
@@ -820,7 +820,7 @@ See `ReaClaw_IMPLEMENTATION_CHECKLIST.md` for full task breakdown.
 
 **Phase 1 — Scripts & Sequences:** Script registration (`AddRemoveReaScript`); Lua syntax validation; script cache; multi-step sequences with per-step feedback; execution history
 
-**Phase 2 — Integration & Hardening:** Optional MCP wrapper for OpenClaw/Sparky; agent identification; performance profiling; security audit
+**Phase 2 — Integration & Hardening:** Optional MCP wrapper for OpenClaw; agent identification; performance profiling; security audit
 
 ---
 

@@ -50,7 +50,7 @@ curl -sk -X POST "$BASE/scripts/register" \
 {
   "action_id": "_parallel_comp_drums_a1b2c3d4",
   "registered": true,
-  "script_path": "/Users/dave/Library/Application Support/REAPER/reaclaw/scripts/_parallel_comp_drums_a1b2c3d4.lua"
+  "script_path": "/Users/you/Library/Application Support/REAPER/reaclaw/scripts/_parallel_comp_drums_a1b2c3d4.lua"
 }
 ```
 
@@ -81,7 +81,7 @@ curl -sk -X POST "$BASE/scripts/register" \
 curl -sk -X POST "$BASE/execute/action" \
   -H "$AUTH" \
   -H "Content-Type: application/json" \
-  -H "X-Agent-Id: sparky" \
+  -H "X-Agent-Id: my-agent" \
   -d '{ "id": "_parallel_comp_drums_a1b2c3d4", "feedback": true }'
 ```
 
@@ -125,7 +125,7 @@ curl -sk -X DELETE "$BASE/scripts/_parallel_comp_drums_a1b2c3d4" -H "$AUTH"
 curl -sk -X POST "$BASE/execute/sequence" \
   -H "$AUTH" \
   -H "Content-Type: application/json" \
-  -H "X-Agent-Id: sparky" \
+  -H "X-Agent-Id: my-agent" \
   -d '{
     "steps": [
       { "id": 40285, "label": "mute kick" },
@@ -419,7 +419,7 @@ curl -sk "$BASE/history?limit=10" -H "$AUTH"
 ### Filter by agent
 
 ```bash
-curl -sk "$BASE/history?agent_id=sparky" -H "$AUTH"
+curl -sk "$BASE/history?agent_id=my-agent" -H "$AUTH"
 ```
 
 ---
@@ -484,7 +484,7 @@ curl -sk "$BASE/suggestions?after=track.create" -H "$AUTH" | jq '.suggestions'
 #       "support":7, "confidence":0.64, "method":"learned" } ]
 
 # Or omit ?after to use the calling agent's most recent edit (X-Agent-Id header).
-curl -sk "$BASE/suggestions" -H "$AUTH" -H "X-Agent-Id: sparky" | jq
+curl -sk "$BASE/suggestions" -H "$AUTH" -H "X-Agent-Id: my-agent" | jq
 
 # What's been learned locally:
 curl -sk "$BASE/learn/stats" -H "$AUTH" | jq

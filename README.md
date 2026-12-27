@@ -1,15 +1,19 @@
-# 🦅 ReaClaw
+<p align="center">
+  <a href="https://reaclaw.org"><img src="docs/img/logo.svg" alt="ReaClaw logo" width="160"></a>
+</p>
+
+<h1 align="center">ReaClaw</h1>
+
+<p align="center"><b>A REST API inside REAPER.</b><br><a href="https://reaclaw.org">reaclaw.org</a></p>
 
 [![CI](https://github.com/reaclaw/reaclaw/actions/workflows/ci.yml/badge.svg)](https://github.com/reaclaw/reaclaw/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![GitHub Release](https://img.shields.io/github/v/release/reaclaw/reaclaw)](https://github.com/reaclaw/reaclaw/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-blue)](#installation)
 
-**Give your AI agent a real seat at the mixing desk.**
-
 ReaClaw is a native C++ REAPER extension that embeds an HTTPS server *inside* REAPER and
-exposes a clean REST/JSON API. Point any HTTP-capable AI agent at it — Claude, a local
-LLM, a shell script — and it can build sessions, wire up routing, tweak FX, write
+exposes a clean REST/JSON API. Point anything that can send a request at it — a shell
+script, a CI job, an AI agent — and it can build sessions, wire up routing, tweak FX, write
 automation… and then **listen to the result and tell you what it just did to your mix.**
 
 No bridge scripts. No GUI scraping. No external process. The extension runs in REAPER's
@@ -294,5 +298,5 @@ and a background event tail. See the
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Built for [REAPER](https://www.reaper.fm/) by
-[braveness23](https://github.com/braveness23). 🦅
+MIT — see [LICENSE](LICENSE). Built for [REAPER](https://www.reaper.fm/) by the
+[ReaClaw project](https://github.com/reaclaw).

@@ -214,7 +214,7 @@ Each phase is a shippable unit. Complete and test each phase before starting the
 
 ## Phase 2: Integration & Hardening
 
-**Goal:** MCP wrapper for OpenClaw/Sparky; agent identification; performance; security audit.
+**Goal:** MCP wrapper for OpenClaw; agent identification; performance; security audit.
 
 ### Prerequisites
 
@@ -223,7 +223,7 @@ Each phase is a shippable unit. Complete and test each phase before starting the
 ### Agent Identification
 
 - [x] Read `X-Agent-Id` header on all requests; store in `execution_history.agent_id` — done in Phase 1
-- [x] `GET /history?agent_id=sparky` filters by agent — done in Phase 1
+- [x] `GET /history?agent_id=my-agent` filters by agent — done in Phase 1
 
 ### Performance
 
@@ -234,7 +234,7 @@ Each phase is a shippable unit. Complete and test each phase before starting the
 ### Optional MCP Wrapper
 
 - [x] Design MCP tool definitions: `reaclawExecuteAction`, `reaclawExecuteSequence`, `reaclawQueryState`, `reaclawRegisterScript`, `reaclawSearchCatalog`
-- [x] Write `docs/MCP.md` — MCP tool definitions and OpenClaw/Sparky integration guide
+- [x] Write `docs/MCP.md` — MCP tool definitions and OpenClaw integration guide
 
 ### Security Hardening
 
@@ -500,7 +500,7 @@ groove rendered offline to a 24-bit WAV in 0.36 s for 8 s of audio (~20×+), no
 audio device — today via Lua `GetSetProjectInfo_String` RENDER_* + action 41824.
 The epic makes it first-class.
 
-**`/render` endpoint ([#33](https://github.com/braveness23/reaclaw/issues/33)).**
+**`/render` endpoint ([#33](https://github.com/reaclaw/reaclaw/issues/33)).**
 - [x] `POST /render` → offline render to file; params `{format, srate, bit_depth,
       channels, bounds, output, normalize?}`. Build/cache valid `RENDER_FORMAT`
       blobs per format so callers never see the base64.
@@ -508,18 +508,18 @@ The epic makes it first-class.
       output path + render seconds + offline-vs-realtime ratio.
 - [ ] Stem + region rendering; batch/parametric presets (within the epic).
 
-**Project save / load / open ([#34](https://github.com/braveness23/reaclaw/issues/34)). Done v1.9.0.**
+**Project save / load / open ([#34](https://github.com/reaclaw/reaclaw/issues/34)). Done v1.9.0.**
 - [x] `POST /project/new`, `POST /project/open {path}`, `POST /project/save {path?}`, `POST /project/reset`.
 
-**Transport verbs ([#49](https://github.com/braveness23/reaclaw/issues/49)).**
+**Transport verbs ([#49](https://github.com/reaclaw/reaclaw/issues/49)).**
 - [x] `POST /transport {action: play|stop|pause|record}` — backed by `CSurf_On*`. **Done v1.10.0.**
 - [x] `POST /transport/cursor {position}` — `SetEditCurPos`. **Done v1.10.0.**
 - [x] `POST /transport/loop {start?, end?, enabled?}` — `GetSet_LoopTimeRange2` + `GetSetRepeatEx`. **Done v1.10.0.**
 
-**Take-FX verbs ([#50](https://github.com/braveness23/reaclaw/issues/50)).**
+**Take-FX verbs ([#50](https://github.com/reaclaw/reaclaw/issues/50)).**
 - [x] Full `TakeFX_*` surface at `/state/items/{i}/takes/{t}/fx/...`: add, read, set, delete, copy, preset. **Done v1.10.0.**
 
-**Change-token polling + event feed ([#31](https://github.com/braveness23/reaclaw/issues/31)). Complete.**
+**Change-token polling + event feed ([#31](https://github.com/reaclaw/reaclaw/issues/31)). Complete.**
 - [x] `GET /state/changes` → `{change_count}` via `GetProjectStateChangeCount()`. **Done v1.10.0.**
 - [x] Event feed (`IReaperControlSurface` hook) — `GET /events?since=&limit=`,
       `GET /events/stream` (SSE), full attribution (`source: reaclaw|external`) via
@@ -530,7 +530,7 @@ The epic makes it first-class.
       `ReaClaw_TECH_DECISIONS.md` §26 for what was actually observed). FX/marker
       changes not yet covered (`Extended()` tail) — a documented v1 boundary.
 
-**Async render-job model ([#35](https://github.com/braveness23/reaclaw/issues/35)). Done — see Phase 2 below.**
+**Async render-job model ([#35](https://github.com/reaclaw/reaclaw/issues/35)). Done — see Phase 2 below.**
 - [x] `async: true` flag on `POST /execute/action` — schedules via SWELL `SetTimer`. **Done v1.10.0.**
 - [x] `async: true` flag on `POST /render` returns `{job_id, status}`;
       `GET /render/jobs/{id}` polls status/output; `GET /render/jobs` lists;
@@ -539,7 +539,7 @@ The epic makes it first-class.
       that REAPER pumps no message loop during an offline render, documented
       as an honest v1 limitation. See `ReaClaw_TECH_DECISIONS.md` §23.
 
-**CI / pipeline integration ([#36](https://github.com/braveness23/reaclaw/issues/36)). Done.**
+**CI / pipeline integration ([#36](https://github.com/reaclaw/reaclaw/issues/36)). Done.**
 - [x] E2E smoke test: `demos/scripts/ci_smoke_test.py` builds a tiny composition →
       offline render → asserts non-silent via `GET /analysis/file` (no ffmpeg
       dependency). Wired into `.github/workflows/ci.yml` as `e2e-render-smoke`,
@@ -701,7 +701,7 @@ surface, plus a new audio-in path via REAPER's own ReaStream plugin.
       panel open, HiDPI. Result goes in §29.
 - [ ] **Test 2 — backend packaging:** TS backend + pinned Node runtime running the Agent SDK
       on all 5 targets; can we bundle the SDK or do we download it at install time.
-- [ ] **Ask Anthropic** about Claude subscription login (Dave).
+- [ ] **Ask Anthropic** about Claude subscription login (maintainer).
 
 **Installers (v1.19.0)**
 - [x] Safe first-run config: localhost, random API key (#143).
@@ -733,7 +733,7 @@ surface, plus a new audio-in path via REAPER's own ReaStream plugin.
 - [ ] `ReaClaw_Design.md`, `docs/API.md`, CHANGELOG, CLAUDE.md phase table.
 - [ ] Linux e2e: install from tarball → open panel → fake provider makes a tool call → state
       changes → undo puts it back.
-- [ ] Windows/macOS CI smoke; manual run on the Pi rig, the p73 Windows rig and a Mac.
+- [ ] Windows/macOS CI smoke; manual run on the Pi rig, the Windows rig and a Mac.
 
 ---
 

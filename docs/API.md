@@ -1720,7 +1720,7 @@ edit when `after` is omitted; `agent` defaults to the `X-Agent-Id` header).
 
 ```json
 {
-  "enabled": true, "agent": "sparky", "after": "track.create",
+  "enabled": true, "agent": "my-agent", "after": "track.create",
   "suggestions": [
     { "after": "track.create", "suggest": "track.set:color", "support": 7,
       "confidence": 0.64, "method": "learned" }
