@@ -15,7 +15,7 @@
 
 #include <json.hpp>
 
-#ifndef _WIN32
+#ifdef __linux__
 
 #include <fstream>
 
@@ -207,7 +207,7 @@ void handle_screenshot(const httplib::Request& req, httplib::Response& res) {
 
 }  // namespace ReaClaw::Handlers
 
-#else  // _WIN32 — capture is implemented via the x11grab path on Linux only.
+#else  // capture uses X11 and PulseAudio, so it is Linux-only
 
 namespace ReaClaw::Handlers {
 

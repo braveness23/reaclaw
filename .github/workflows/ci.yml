@@ -157,16 +157,64 @@ jobs:
           if-no-files-found: error
 
   # ---------------------------------------------------------------------------
+  # macOS: one universal .dylib for Apple Silicon and Intel, built on Apple
+  # Silicon. e2e-macos runs it in REAPER on both.
+  # ---------------------------------------------------------------------------
+  build-macos:
+    name: Build (macOS, universal)
+    runs-on: macos-15
+    env:
+      REACLAW_STATIC_OPENSSL: ${{ github.workspace }}/.openssl-macos
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache static OpenSSL
+        id: cache-openssl
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.REACLAW_STATIC_OPENSSL }}
+          key: openssl-macos-universal-${{ hashFiles('scripts/package/build-openssl.sh') }}
+
+      - name: Build static OpenSSL
+        if: steps.cache-openssl.outputs.cache-hit != 'true'
+        run: bash scripts/package/build-openssl.sh macos-universal "$REACLAW_STATIC_OPENSSL"
+
+      - name: Cache vendor deps
+        id: cache-vendor
+        uses: actions/cache@v4
+        with:
+          path: vendor/
+          key: vendor-${{ hashFiles('scripts/fetch-vendor-deps.sh') }}
+
+      - name: Fetch vendor deps
+        if: steps.cache-vendor.outputs.cache-hit != 'true'
+        run: bash scripts/fetch-vendor-deps.sh
+
+      - name: Build
+        run: bash scripts/checks/build.sh
+
+      - name: Test
+        run: bash scripts/checks/test.sh
+
+      - name: Sign ad hoc and check the binary is portable
+        run: |
+          cp build/reaper_reaclaw.dylib reaper_reaclaw-macos-universal.dylib
+          codesign --force --sign - reaper_reaclaw-macos-universal.dylib
+          bash scripts/package/check-macos-portable.sh reaper_reaclaw-macos-universal.dylib
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reaper_reaclaw-macos-universal
+          path: reaper_reaclaw-macos-universal.dylib
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
   # Package: ReaClaw.ReaperPkg + ReaPack index.xml from the built binaries.
   # Runs on every PR so packaging can't rot between releases.
-  #
-  # STUB, macOS: no job builds it yet. Add build-macos (universal, uploading
-  # reaper_reaclaw-macos-universal.dylib as an artifact of the same name), add
-  # it to needs below, and package.py picks it up.
   # ---------------------------------------------------------------------------
   package:
     name: Package
-    needs: [build-linux, build-windows]
+    needs: [build-linux, build-windows, build-macos]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -315,6 +363,55 @@ jobs:
           retention-days: 7
 
   # ---------------------------------------------------------------------------
+  # E2E, macOS: the same smoke test in a real REAPER on both architectures,
+  # using the .dylib that ships.
+  # ---------------------------------------------------------------------------
+  e2e-macos:
+    name: E2E smoke test (${{ matrix.name }})
+    needs: build-macos
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "macOS, Apple Silicon", runner: macos-15 }
+          - { name: "macOS, Intel", runner: macos-15-intel }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      REACLAW_BASE: https://127.0.0.1:9091
+      REACLAW_KEY: sk_ci_smoke_test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: reaper_reaclaw-macos-universal
+          path: dist/
+
+      - name: Install REAPER and the extension, then start it
+        run: bash scripts/checks/start-reaper-macos.sh dist/reaper_reaclaw-macos-universal.dylib
+
+      - name: Run smoke test
+        run: python3 demos/scripts/ci_smoke_test.py
+
+      # A hung request usually means a REAPER dialog is blocking its main thread.
+      - name: Screenshot REAPER
+        if: always()
+        run: |
+          mkdir -p logs
+          cp "$HOME/Library/Application Support/REAPER/reaclaw/"*.log /tmp/reaclaw_ci.log /tmp/reaper_stdout.log logs/ 2>/dev/null || true
+          cp ~/Library/Logs/DiagnosticReports/REAPER* logs/ 2>/dev/null || true
+          screencapture -x logs/screen.png || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-macos-logs-${{ matrix.runner }}
+          path: logs/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
   # clang-format check. Required status check on main: don't rename it.
   # ---------------------------------------------------------------------------
   format-check:
@@ -336,7 +433,7 @@ jobs:
   # ---------------------------------------------------------------------------
   release:
     name: Publish GitHub Release
-    needs: [package, e2e-render-smoke, format-check]
+    needs: [package, e2e-render-smoke, e2e-macos, format-check]
     runs-on: ubuntu-24.04
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:

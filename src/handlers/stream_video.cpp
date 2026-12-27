@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-#ifndef _WIN32
+#ifdef __linux__
 
 namespace ReaClaw::Handlers {
 
@@ -199,7 +199,7 @@ void handle_stream_video(const httplib::Request& req, httplib::Response& res) {
 
 }  // namespace ReaClaw::Handlers
 
-#else  // _WIN32
+#else  // capture uses X11 and PulseAudio, so it is Linux-only
 
 namespace ReaClaw::Handlers {
 

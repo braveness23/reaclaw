@@ -15,7 +15,7 @@
 
 #include <json.hpp>
 
-#ifndef _WIN32
+#ifdef __linux__
 
 namespace ReaClaw::Handlers {
 
@@ -144,7 +144,7 @@ void handle_stream_audio_devices(const httplib::Request&, httplib::Response& res
 
 }  // namespace ReaClaw::Handlers
 
-#else  // _WIN32
+#else  // capture uses X11 and PulseAudio, so it is Linux-only
 
 namespace ReaClaw::Handlers {
 
