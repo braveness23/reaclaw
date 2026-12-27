@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- **The REAPER console no longer pops up at launch.** Info, debug and warning
+  messages are still written to the console, but only errors open its window.
+
 ## [1.19.0] - 2026-12-26
 
 ### Security

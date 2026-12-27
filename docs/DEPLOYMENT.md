@@ -107,7 +107,8 @@ Restart REAPER. On load, ReaClaw:
 4. Indexes REAPER's action catalog (~65K actions, takes ~1s)
 5. Starts the HTTPS server on `127.0.0.1:9091`
 
-You should see in the REAPER console:
+ReaClaw logs to the REAPER console without opening it; the window only opens by itself on
+an error. Open it (action `ReaScript: Show ReaScript console`) and you should see:
 ```
 ReaClaw [INFO ] [2026-04-07T...] ReaClaw 1.0.0 loading...
 ReaClaw [INFO ] [2026-04-07T...] Database: /.../.config/REAPER/reaclaw/reaclawdb.sqlite
@@ -437,7 +438,8 @@ If it's 0, check for `[ERROR]` lines during startup. `kbd_enumerateActions` and 
 
 ### Logs
 
-Default: REAPER console (`View → ReaScript Development Environment → Console`)
+Default: REAPER console (action `ReaScript: Show ReaScript console`). Only errors open the
+window by themselves; other messages are added to it silently.
 
 File logging: set `logging.file` in config to an absolute path.
 

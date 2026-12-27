@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <vector>
 
 namespace fs = std::filesystem;
 
@@ -129,4 +130,28 @@ TEST_F(LoggingTest, ReinitWithNewFileWorks) {
         EXPECT_EQ(out2.find("first file"), std::string::npos);
     }
     fs::remove(log_file2);
+}
+
+// REAPER opens the console window on a plain ShowConsoleMsg(); the "!SHOW:"
+// prefix adds text without opening it. Only errors may open the window.
+static std::vector<std::string> g_console;
+static void capture_console(const char* msg) {
+    g_console.push_back(msg);
+}
+
+TEST_F(LoggingTest, OnlyErrorsOpenTheConsoleWindow) {
+    g_console.clear();
+    ReaClaw::Log::init(ReaClaw::LogLevel::debug, log_file.string(), capture_console);
+    ReaClaw::Log::debug("d");
+    ReaClaw::Log::info("i");
+    ReaClaw::Log::warn("w");
+    ReaClaw::Log::error("e");
+
+    ASSERT_EQ(g_console.size(), 4u);
+    for (int i = 0; i < 3; ++i)
+        EXPECT_EQ(g_console[i].rfind("!SHOW:ReaClaw [", 0), 0u) << g_console[i];
+    EXPECT_EQ(g_console[3].rfind("ReaClaw [ERROR]", 0), 0u) << g_console[3];
+
+    // The prefix is a console directive and must not leak into the log file.
+    EXPECT_EQ(read_log().find("!SHOW:"), std::string::npos);
 }
