@@ -942,7 +942,7 @@ native installers (NSIS, `.pkg`, tarball + script).
 | Linux x86_64, aarch64 | `ubuntu-24.04` / `ubuntu-24.04-arm`, in a manylinux_2_28 container | `os_linux_*` / `linux64`, `linux-aarch64` |
 | Windows x64 | MinGW cross-compile on `ubuntu-24.04` | `os_win_64` / `win64` |
 | Windows arm64ec | uses the x64 file (untested) | same |
-| macOS universal | **stub**: slot reserved, nothing builds it yet | `os_mac_64` / `darwin64`, `darwin-arm64` |
+| macOS universal | `macos-15` (Apple Silicon), Clang, macOS 10.15+ on Intel and 11+ on Apple Silicon | `os_mac_64` / `darwin64`, `darwin-arm64` |
 
 32-bit Windows and Linux, and armv7l, are not built.
 
@@ -957,9 +957,10 @@ symbols are hidden so they can't clash with other plugins' OpenSSL.
 **Why one file name.** Every channel installs `reaper_reaclaw.<ext>`. A second name in
 `UserPlugins` makes REAPER load two copies.
 
-**Signing:** not bought up front. ReaPack ships unsigned Windows DLLs. Whether macOS blocks
-an unsigned extension installed this way needs a test on a real Mac; that decides whether an
-Apple Developer ID is needed.
+**Signing:** no paid certificates. ReaPack ships unsigned Windows DLLs. The macOS `.dylib` has an
+ad-hoc signature, which Apple Silicon requires; REAPER 7.74 loaded it on macOS 15 on both
+architectures with Gatekeeper on and the quarantine flag set by hand. Those CI Macs have System
+Integrity Protection off, so buy an Apple Developer ID only if a user's Mac blocks the extension.
 
 **Open: the chat backend.** ReaperPkg only installs into REAPER's own folders, so it can't
 put the backend and Node runtime in a per-user folder. Decide how they get installed when

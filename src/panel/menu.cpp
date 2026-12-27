@@ -26,9 +26,11 @@
 #endif
 #include "WDL/swell/swell.h"
 
+#ifndef __APPLE__
 #include <dlfcn.h>
 // SWELL_dllMain is defined in swell_stub.cpp.
 extern "C" int SWELL_dllMain(HINSTANCE hInst, DWORD callMode, LPVOID getFunc);
+#endif
 #else
 // clang-format off
 // windows.h must precede shellapi.h — it defines the base Win32 types
@@ -182,7 +184,7 @@ static void menuhook(const char* menuidstr, HMENU menu, int flag) {
 // ---- Public API ------------------------------------------------------------
 
 void init(reaper_plugin_info_t* /*rec*/, void* hInstance) {
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__APPLE__)
     // Populate SWELL function pointers from REAPER's embedded SWELL.
     {
         using SwellGetFunc_t = void* (*)(const char*);
@@ -197,8 +199,6 @@ void init(reaper_plugin_info_t* /*rec*/, void* hInstance) {
             return;
         }
     }
-#else
-    (void)hInstance;
 #endif
 
     if (!plugin_register) {

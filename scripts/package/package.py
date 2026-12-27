@@ -32,10 +32,8 @@ TARGETS = [
     ("reaper_reaclaw-linux-x86_64.so", "os_linux_x86_64", ("linux64",), b"\x7fELF", True),
     ("reaper_reaclaw-linux-aarch64.so", "os_linux_aarch64", ("linux-aarch64",), b"\x7fELF", True),
     ("reaper_reaclaw-windows-x86_64.dll", "os_win_64", ("win64",), b"MZ", True),
-    # STUB: nothing builds this yet. Once a CI job uploads a universal .dylib
-    # under this name it is packaged with no other change; then make it required.
     ("reaper_reaclaw-macos-universal.dylib", "os_mac_64",
-     ("darwin64", "darwin-arm64"), b"\xca\xfe\xba\xbe", False),
+     ("darwin64", "darwin-arm64"), b"\xca\xfe\xba\xbe", True),
 ]
 
 

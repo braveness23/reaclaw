@@ -20,6 +20,11 @@ if [ -n "${REACLAW_STATIC_OPENSSL:-}" ]; then
     CMAKE_ARGS+=(-DOPENSSL_ROOT_DIR="$REACLAW_STATIC_OPENSSL" -DOPENSSL_USE_STATIC_LIBS=ON)
 fi
 
+# macOS release builds are universal: one .dylib for Intel and Apple Silicon.
+if [ "$(uname)" = Darwin ] && [ -n "${REACLAW_STATIC_OPENSSL:-}" ]; then
+    CMAKE_ARGS+=("-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15)
+fi
+
 # Transparent speedup, local or CI: if ccache is on PATH, use it. CI's runner
 # image has it baked in; locally it's opt-in (apt/brew install ccache).
 if command -v ccache >/dev/null 2>&1; then
@@ -27,4 +32,4 @@ if command -v ccache >/dev/null 2>&1; then
 fi
 
 cmake "${CMAKE_ARGS[@]}"
-cmake --build build --config Release -j"$(nproc)"
+cmake --build build --config Release -j"$(getconf _NPROCESSORS_ONLN)"

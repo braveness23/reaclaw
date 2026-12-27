@@ -114,8 +114,8 @@ first-class verb vs. what needs an action or a script.
 
 ```bash
 # 1. Download ReaClaw.ReaperPkg from the latest GitHub Release and drag it onto
-#    the REAPER window (REAPER 7.86+; Linux x86_64/aarch64 and Windows x64).
-#    ReaPack, older REAPER, macOS and manual installs: see docs/DEPLOYMENT.md
+#    the REAPER window (REAPER 7.86+; Windows, macOS and Linux).
+#    ReaPack, older REAPER and manual installs: see docs/DEPLOYMENT.md
 
 # 2. Restart REAPER. ReaClaw writes its own config with a random API key and
 #    listens on this machine only. Copy the key from REAPER's menu:
@@ -272,15 +272,8 @@ before you expose it beyond localhost.
 
 ## 📦 Releases & status
 
-Latest release: **v1.19.0** — the server teaches your agent:
-`GET /agent/guide` serves the vendor-neutral operating manual
-([docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md), embedded at build time so it can
-never drift from the binary) — connection discovery, the latency contract, the
-external-change sync protocol, a verified verb cheat sheet, and the trap list —
-so any AI harness self-configures from one call. Claude Code users get a
-ready-made committed skill (`.claude/skills/reaper/`) with sub-second warmup
-and a background event tail. See the
-[CHANGELOG](CHANGELOG.md) for the full story.
+Latest release: **v1.20.0** — ReaClaw now runs on macOS, Apple Silicon and Intel,
+alongside Windows and Linux. See the [CHANGELOG](CHANGELOG.md) for the full story.
 
 | Phase | Scope | Tag |
 |---|---|---|

@@ -17,7 +17,7 @@
 **REAPER 7.86 or later:** download `ReaClaw.ReaperPkg` from the
 [latest release](https://github.com/braveness23/reaclaw/releases/latest), drag it onto the
 REAPER window (or run **File: Import configuration/package...**), and restart REAPER. The
-one file covers Linux x86_64/aarch64 and Windows x64.
+one file covers Windows x64, macOS (Apple Silicon and Intel) and Linux x86_64/aarch64.
 
 **With [ReaPack](https://reapack.com/)** (any REAPER it supports, and gets updates):
 **Extensions › ReaPack › Import repositories**, paste
@@ -32,13 +32,24 @@ restart REAPER.
 | Linux x86_64 | `reaper_reaclaw-linux-x86_64.so` | `~/.config/REAPER/UserPlugins/reaper_reaclaw.so` |
 | Linux aarch64 | `reaper_reaclaw-linux-aarch64.so` | `~/.config/REAPER/UserPlugins/reaper_reaclaw.so` |
 | Windows x64 | `reaper_reaclaw-windows-x86_64.dll` | `%APPDATA%\REAPER\UserPlugins\reaper_reaclaw.dll` |
+| macOS 10.15+ | `reaper_reaclaw-macos-universal.dylib` | `~/Library/Application Support/REAPER/UserPlugins/reaper_reaclaw.dylib` |
 
 > **Upgrading a hand-installed copy:** if `UserPlugins` has a ReaClaw file under any other
 > name, such as `reaper_reaclaw-windows-x86_64.dll`, delete it first. Otherwise REAPER
 > loads both copies.
 
-macOS has no prebuilt binary yet; build from source below. The Windows build is not run in
-REAPER by CI, so please report any problems.
+**macOS:** the extension isn't signed with an Apple Developer ID. If macOS blocks a copy you
+installed by hand, clear the download flag and restart REAPER:
+
+```bash
+xattr -d com.apple.quarantine ~/Library/Application\ Support/REAPER/UserPlugins/reaper_reaclaw.dylib
+```
+
+Screenshots, live audio/video streaming and `POST /reaper/restart` are Linux-only and answer
+`501` on macOS and Windows.
+
+CI runs the Linux and macOS builds in REAPER, but not the Windows build, so please report
+any problems.
 
 ---
 

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(reaper_reaclaw VERSION 1.19.0 LANGUAGES C CXX)
+project(reaper_reaclaw VERSION 1.20.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -179,12 +179,19 @@ if(UNIX AND NOT APPLE)
 endif()
 
 if(APPLE)
+    # REAPER on macOS hands out SWELL through its NSApp delegate, not an exported
+    # symbol, so the Objective-C++ stub replaces the one in swell_stub.cpp.
+    enable_language(OBJCXX)
+    target_sources(reaper_reaclaw PRIVATE vendor/WDL/swell/swell-modstub.mm)
+    set_source_files_properties(vendor/WDL/swell/swell-modstub.mm PROPERTIES COMPILE_OPTIONS "-w")
     # REAPER extensions on macOS are flat bundles — no versioned dylib name
     set_target_properties(reaper_reaclaw PROPERTIES
         SUFFIX ".dylib"
         MACOSX_RPATH OFF
     )
-    target_link_libraries(reaper_reaclaw PRIVATE "-framework CoreFoundation")
+    target_link_libraries(reaper_reaclaw PRIVATE "-framework Cocoa" "-framework Security")
+    # Export only the entry point, so our OpenSSL can't clash with another plugin's.
+    target_link_options(reaper_reaclaw PRIVATE -Wl,-exported_symbol,_ReaperPluginEntry)
 endif()
 
 if(WIN32)

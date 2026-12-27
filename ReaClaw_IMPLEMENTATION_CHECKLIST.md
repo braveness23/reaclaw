@@ -709,7 +709,8 @@ surface, plus a new audio-in path via REAPER's own ReaStream plugin.
       releases wait for the smoke test (#142).
 - [ ] Test in real REAPER: package install works on Linux aarch64 (2026-12-26); still to do are
       upgrade, uninstall, ReaPack import, and anything on Windows.
-- [ ] macOS: get a Mac ready, add the `build-macos` CI job, test unsigned install.
+- [x] macOS: universal `.dylib` built and run in REAPER on Apple Silicon and Intel in CI (v1.20.0).
+- [ ] macOS: install the package by hand on a real Mac, including the security prompt.
 - [ ] Decide how the chat backend + Node runtime get installed.
 
 **Chat panel (C++)**

@@ -21,8 +21,11 @@
 #include "WDL/swell/swell-dlggen.h"
 #include "panel/resource.h"
 
+// Without the flipped flag, macOS places controls too high and cuts off the top ones.
+static const int k_dlg_flags = SWELL_DLG_WS_FLIPPED | SWELL_DLG_WS_NOAUTOSIZE;
+
 // clang-format off
-SWELL_DEFINE_DIALOG_RESOURCE_BEGIN(IDD_REACLAW_STATUS, 0, "ReaClaw Status", 250, 108, 1.8)
+SWELL_DEFINE_DIALOG_RESOURCE_BEGIN(IDD_REACLAW_STATUS, k_dlg_flags, "ReaClaw Status", 250, 108, 1.8)
 BEGIN
   LTEXT      "",          IDC_ST_LED,        8,   8,  10, 10
   LTEXT      "Stopped",   IDC_ST_STATE,     22,   8, 130, 10
@@ -40,7 +43,7 @@ BEGIN
 END
 SWELL_DEFINE_DIALOG_RESOURCE_END(IDD_REACLAW_STATUS)
 
-SWELL_DEFINE_DIALOG_RESOURCE_BEGIN(IDD_REACLAW_APIKEY, 0, "ReaClaw API Key", 300, 82, 1.8)
+SWELL_DEFINE_DIALOG_RESOURCE_BEGIN(IDD_REACLAW_APIKEY, k_dlg_flags, "ReaClaw API Key", 300, 82, 1.8)
 BEGIN
   LTEXT      "API key:",  IDC_STATIC,        8,   8,  80, 10
   EDITTEXT   IDC_AK_KEY,                      8,  20, 284, 14, ES_AUTOHSCROLL|ES_READONLY|WS_TABSTOP
@@ -50,7 +53,7 @@ BEGIN
 END
 SWELL_DEFINE_DIALOG_RESOURCE_END(IDD_REACLAW_APIKEY)
 
-SWELL_DEFINE_DIALOG_RESOURCE_BEGIN(IDD_REACLAW_LOG, SWELL_DLG_WS_RESIZABLE, "ReaClaw Log", 420, 300, 1.5)
+SWELL_DEFINE_DIALOG_RESOURCE_BEGIN(IDD_REACLAW_LOG, k_dlg_flags | SWELL_DLG_WS_RESIZABLE, "ReaClaw Log", 420, 300, 1.5)
 BEGIN
   EDITTEXT   IDC_LG_TEXT,                     6,   6, 408, 266, ES_READONLY|ES_MULTILINE|ES_AUTOVSCROLL|WS_VSCROLL|WS_TABSTOP
   PUSHBUTTON "Refresh",   IDC_LG_REFRESH,     6, 278,  60, 16
@@ -72,8 +75,10 @@ SWELL_DEFINE_DIALOG_RESOURCE_END(IDD_REACLAW_LOG)
 #include "server/server.h"
 #include "util/logging.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <sstream>
@@ -324,14 +329,20 @@ void show_modeless(HWND& slot, int dlg_id, DLGPROC proc) {
     RECT mr{}, dr{};
     GetWindowRect(main_hwnd(), &mr);
     GetWindowRect(slot, &dr);
-    int dw = dr.right - dr.left, dh = dr.bottom - dr.top;
+    int dw = dr.right - dr.left;
+#ifdef __APPLE__
+    // Screen y runs upwards on macOS, and a window's position is its bottom edge.
+    int y = std::max(mr.top, mr.bottom) - 80 - std::abs(dr.bottom - dr.top);
+#else
+    int y = mr.top + 80;
+#endif
     SetWindowPos(slot,
                  nullptr,
                  mr.left + ((mr.right - mr.left) - dw) / 2,
-                 mr.top + 80,
-                 dw,
-                 dh,
-                 SWP_NOZORDER | SWP_NOACTIVATE);
+                 y,
+                 0,
+                 0,
+                 SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
     ShowWindow(slot, SW_SHOW);
     SetForegroundWindow(slot);
 }
