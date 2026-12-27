@@ -272,7 +272,7 @@ before you expose it beyond localhost.
 
 ## 📦 Releases & status
 
-Latest release: **v1.19.0** — ReaClaw now runs on macOS, Apple Silicon and Intel,
+Latest release: **v1.20.0** — ReaClaw now runs on macOS, Apple Silicon and Intel,
 alongside Windows and Linux. See the [CHANGELOG](CHANGELOG.md) for the full story.
 
 | Phase | Scope | Tag |
