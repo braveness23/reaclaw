@@ -957,9 +957,10 @@ symbols are hidden so they can't clash with other plugins' OpenSSL.
 **Why one file name.** Every channel installs `reaper_reaclaw.<ext>`. A second name in
 `UserPlugins` makes REAPER load two copies.
 
-**Signing:** not bought up front. ReaPack ships unsigned Windows DLLs. Whether macOS blocks
-an unsigned extension installed this way needs a test on a real Mac; that decides whether an
-Apple Developer ID is needed.
+**Signing:** no paid certificates. ReaPack ships unsigned Windows DLLs. The macOS `.dylib` has an
+ad-hoc signature, which Apple Silicon requires; REAPER 7.74 loaded it on macOS 15 on both
+architectures with Gatekeeper on and the quarantine flag set by hand. Those CI Macs have System
+Integrity Protection off, so buy an Apple Developer ID only if a user's Mac blocks the extension.
 
 **Open: the chat backend.** ReaperPkg only installs into REAPER's own folders, so it can't
 put the backend and Node runtime in a per-user folder. Decide how they get installed when

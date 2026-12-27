@@ -12,14 +12,8 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 - **macOS support.** One extension file for Apple Silicon (macOS 11+) and Intel
   (macOS 10.15+), included in `ReaClaw.ReaperPkg` and the ReaPack index. Every
-  change is now tested in a real REAPER on both.
-
-### Fixed
-- The Extensions > ReaClaw menu and its dialogs work on macOS. They never
-  appeared in a macOS build before.
-
-### Changed
-- Screenshots and live streaming are Linux-only and now say so on macOS (`501`).
+  change is now tested in a real REAPER on both. Screenshots, live streaming and
+  `POST /reaper/restart` remain Linux-only and answer `501`.
 
 ## [1.19.0] - 2026-12-26
 

@@ -76,7 +76,7 @@ ReaClaw is a native C++ REAPER extension (`.dll`/`.dylib`/`.so`) that embeds an 
 
 All v1 phases and the first six roadmap epics are **complete** (see
 `ReaClaw_ROADMAP.md` §2 and `ReaClaw_IMPLEMENTATION_CHECKLIST.md` for the full
-record). Current release line: v1.19.0. **Epic #130 (chat panel + installers, ROADMAP
+record). Current release line: v1.20.0. **Epic #130 (chat panel + installers, ROADMAP
 Epic 7) is in its testing phase** — the tests gate all feature code.
 
 | Phase | Tag | Status |

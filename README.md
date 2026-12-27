@@ -272,15 +272,8 @@ before you expose it beyond localhost.
 
 ## 📦 Releases & status
 
-Latest release: **v1.19.0** — the server teaches your agent:
-`GET /agent/guide` serves the vendor-neutral operating manual
-([docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md), embedded at build time so it can
-never drift from the binary) — connection discovery, the latency contract, the
-external-change sync protocol, a verified verb cheat sheet, and the trap list —
-so any AI harness self-configures from one call. Claude Code users get a
-ready-made committed skill (`.claude/skills/reaper/`) with sub-second warmup
-and a background event tail. See the
-[CHANGELOG](CHANGELOG.md) for the full story.
+Latest release: **v1.19.0** — ReaClaw now runs on macOS, Apple Silicon and Intel,
+alongside Windows and Linux. See the [CHANGELOG](CHANGELOG.md) for the full story.
 
 | Phase | Scope | Tag |
 |---|---|---|

@@ -394,31 +394,6 @@ jobs:
       - name: Run smoke test
         run: python3 demos/scripts/ci_smoke_test.py
 
-      - name: TEMP diagnostics
-        if: always()
-        run: |
-          set +e; mkdir -p logs
-          api() { curl -sk -m 20 -H "Authorization: Bearer $REACLAW_KEY" "$@"; echo; }
-          api $REACLAW_BASE/health
-          file /Applications/REAPER.app/Contents/MacOS/REAPER; codesign -dv --entitlements - /Applications/REAPER.app 2>&1 | head -40
-          grep -i swell /tmp/reaper_stdout.log | head
-          api "$REACLAW_BASE/catalog/search?q=ReaClaw"
-          api "$REACLAW_BASE/screenshot" ; api "$REACLAW_BASE/stream/audio/devices"
-          for n in STATUS VIEW_LOG COPY_API_KEY; do
-            api -X POST $REACLAW_BASE/execute/script -H 'Content-Type: application/json' -d "{\"script\":\"reaper.Main_OnCommand(reaper.NamedCommandLookup('_REACLAW_$n'),0)\"}"
-            sleep 2; screencapture -x logs/dialog-$n.png
-          done
-          csrutil status; sw_vers
-          tail -20 /tmp/reaclaw_ci.log
-          D="$HOME/Library/Application Support/REAPER/UserPlugins/reaper_reaclaw.dylib"
-          spctl --status; sudo spctl --global-enable; spctl --status
-          pkill -x REAPER; sleep 5; pkill -9 -x REAPER; sleep 1
-          xattr -w com.apple.quarantine "0081;65000000;Safari;11111111-2222-3333-4444-555555555555" "$D"; xattr -l "$D"
-          nohup /Applications/REAPER.app/Contents/MacOS/REAPER -nosplash -newinst >/tmp/q_stdout.log 2>&1 &
-          for i in $(seq 25); do sleep 1; api $REACLAW_BASE/health | grep -q ok && { echo "QUARANTINED: LOADED after $i s"; break; }; done
-          api $REACLAW_BASE/health; cat /tmp/q_stdout.log; screencapture -x logs/quarantine.png
-          exit 0
-
       # A hung request usually means a REAPER dialog is blocking its main thread.
       - name: Screenshot REAPER
         if: always()
