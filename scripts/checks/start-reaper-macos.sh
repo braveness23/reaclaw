@@ -16,6 +16,8 @@ mkdir -p /tmp/reaper-dmg
 # The image shows a license and waits for an answer.
 yes 2>/dev/null | PAGER=cat hdiutil attach /tmp/reaper.dmg -nobrowse -readonly -mountpoint /tmp/reaper-dmg >/dev/null || true
 cp -R /tmp/reaper-dmg/REAPER.app /Applications/
+# On Intel, REAPER asks for an administrator password to install ReWire.
+rm -rf /Applications/REAPER.app/Contents/Plugins/*ReWire*.bundle
 hdiutil detach /tmp/reaper-dmg >/dev/null || true
 
 mkdir -p "$RES/UserPlugins" "$RES/reaclaw"

@@ -942,7 +942,7 @@ native installers (NSIS, `.pkg`, tarball + script).
 | Linux x86_64, aarch64 | `ubuntu-24.04` / `ubuntu-24.04-arm`, in a manylinux_2_28 container | `os_linux_*` / `linux64`, `linux-aarch64` |
 | Windows x64 | MinGW cross-compile on `ubuntu-24.04` | `os_win_64` / `win64` |
 | Windows arm64ec | uses the x64 file (untested) | same |
-| macOS universal | **stub**: slot reserved, nothing builds it yet | `os_mac_64` / `darwin64`, `darwin-arm64` |
+| macOS universal | `macos-15` (Apple Silicon), Clang, macOS 10.15+ on Intel and 11+ on Apple Silicon | `os_mac_64` / `darwin64`, `darwin-arm64` |
 
 32-bit Windows and Linux, and armv7l, are not built.
 

@@ -55,7 +55,7 @@ Local checks and CI call the *same* scripts, on purpose — a commit that passes
 
 Git hooks (`scripts/install-git-hooks.sh`, one-time local setup) are the fast/local signal, not the enforcement boundary — CI is the merge gate and can't be skipped with `--no-verify`. `pre-commit` is format-only (fast, every commit); `pre-push` runs the full build+test (slower, before code leaves the machine), except when every changed file is docs (`*.md`, `LICENSE`, `docs/`; `docs/AGENT_GUIDE.md` is embedded so it still builds).
 
-CI runs entirely on GitHub-hosted runners. Linux builds run in a manylinux_2_28 container with a static OpenSSL (`scripts/package/build-openssl.sh`), and `check-linux-portable.sh` fails the build if the result needs a newer glibc or a system OpenSSL. The `package` job runs on every PR and turns the binaries into `ReaClaw.ReaperPkg` + a ReaPack `index.xml` (`scripts/package/package.py`). `release` waits for every other job, including the REAPER smoke test. "Build (Linux, GCC)" and "clang-format" are required checks on `main`; don't rename those jobs.
+CI runs entirely on GitHub-hosted runners. Linux builds run in a manylinux_2_28 container with a static OpenSSL (`scripts/package/build-openssl.sh`), and `check-linux-portable.sh` fails the build if the result needs a newer glibc or a system OpenSSL. macOS is one universal `.dylib` (`check-macos-portable.sh`), and `e2e-macos` runs it in REAPER on Apple Silicon and Intel. The `package` job runs on every PR and turns the binaries into `ReaClaw.ReaperPkg` + a ReaPack `index.xml` (`scripts/package/package.py`). `release` waits for every other job, including the REAPER smoke test. "Build (Linux, GCC)" and "clang-format" are required checks on `main`; don't rename those jobs.
 
 ---
 

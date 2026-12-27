@@ -404,8 +404,11 @@ jobs:
           grep -i swell /tmp/reaper_stdout.log | head
           api "$REACLAW_BASE/catalog/search?q=ReaClaw"
           api "$REACLAW_BASE/screenshot" ; api "$REACLAW_BASE/stream/audio/devices"
-          api -X POST $REACLAW_BASE/execute/script -H 'Content-Type: application/json' -d '{"script":"reaper.Main_OnCommand(reaper.NamedCommandLookup(\"_REACLAW_STATUS\"),0)"}'
-          sleep 3; screencapture -x logs/status-dialog.png
+          for n in STATUS VIEW_LOG COPY_API_KEY; do
+            api -X POST $REACLAW_BASE/execute/script -H 'Content-Type: application/json' -d "{\"script\":\"reaper.Main_OnCommand(reaper.NamedCommandLookup('_REACLAW_$n'),0)\"}"
+            sleep 2; screencapture -x logs/dialog-$n.png
+          done
+          csrutil status; sw_vers
           tail -20 /tmp/reaclaw_ci.log
           D="$HOME/Library/Application Support/REAPER/UserPlugins/reaper_reaclaw.dylib"
           spctl --status; sudo spctl --global-enable; spctl --status

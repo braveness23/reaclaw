@@ -72,8 +72,10 @@ SWELL_DEFINE_DIALOG_RESOURCE_END(IDD_REACLAW_LOG)
 #include "server/server.h"
 #include "util/logging.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <sstream>
@@ -324,14 +326,20 @@ void show_modeless(HWND& slot, int dlg_id, DLGPROC proc) {
     RECT mr{}, dr{};
     GetWindowRect(main_hwnd(), &mr);
     GetWindowRect(slot, &dr);
-    int dw = dr.right - dr.left, dh = dr.bottom - dr.top;
+    int dw = dr.right - dr.left;
+#ifdef __APPLE__
+    // Screen y runs upwards on macOS, and a window's position is its bottom edge.
+    int y = std::max(mr.top, mr.bottom) - 80 - std::abs(dr.bottom - dr.top);
+#else
+    int y = mr.top + 80;
+#endif
     SetWindowPos(slot,
                  nullptr,
                  mr.left + ((mr.right - mr.left) - dw) / 2,
-                 mr.top + 80,
-                 dw,
-                 dh,
-                 SWP_NOZORDER | SWP_NOACTIVATE);
+                 y,
+                 0,
+                 0,
+                 SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
     ShowWindow(slot, SW_SHOW);
     SetForegroundWindow(slot);
 }
