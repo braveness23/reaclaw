@@ -120,7 +120,12 @@ void emit(LogLevel level, const std::string& msg) {
     std::lock_guard<std::mutex> lk(g_mutex);
 
     if (g_show_console) {
-        g_show_console(line.c_str());
+        // A plain ShowConsoleMsg() pops the console window open. REAPER's "!SHOW:"
+        // prefix adds the text without opening it, so only errors interrupt the user.
+        if (level >= LogLevel::error)
+            g_show_console(line.c_str());
+        else
+            g_show_console(("!SHOW:" + line).c_str());
     }
     if (g_file.is_open()) {
         g_file << line;

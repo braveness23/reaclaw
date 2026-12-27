@@ -9,6 +9,7 @@ namespace Log {
 
 // Call once after REAPERAPI_LoadAPI has run.
 // show_console_fn: pointer to REAPER's ShowConsoleMsg (may be null before init).
+//   Errors open the console window; lower levels are added to it silently.
 // level: minimum level to emit.
 // file_path: if non-empty, also append to this file.
 // format: "text" (default) or "json" for structured log output.
