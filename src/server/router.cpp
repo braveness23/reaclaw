@@ -133,7 +133,7 @@ void register_routes(httplib::SSLServer& svr, const Config& cfg) {
                    "self-configure (latency contract, sync protocol, cheat sheet, traps)"},
                   {"health", "GET /health — status + uptime"},
                   {"state", "GET /state — full project snapshot"},
-                  {"docs", "https://github.com/braveness23/reaclaw"}}}};
+                  {"docs", "https://github.com/reaclaw/reaclaw"}}}};
         res.set_content(j.dump(4), "application/json");
     });
 

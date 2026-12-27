@@ -15,13 +15,13 @@
 ## Install
 
 **REAPER 7.86 or later:** download `ReaClaw.ReaperPkg` from the
-[latest release](https://github.com/braveness23/reaclaw/releases/latest), drag it onto the
+[latest release](https://github.com/reaclaw/reaclaw/releases/latest), drag it onto the
 REAPER window (or run **File: Import configuration/package...**), and restart REAPER. The
 one file covers Linux x86_64/aarch64 and Windows x64.
 
 **With [ReaPack](https://reapack.com/)** (any REAPER it supports, and gets updates):
 **Extensions › ReaPack › Import repositories**, paste
-`https://github.com/braveness23/reaclaw/releases/latest/download/index.xml`, install
+`https://github.com/reaclaw/reaclaw/releases/latest/download/index.xml`, install
 ReaClaw, and restart REAPER.
 
 **By hand:** download the file for your platform, rename it, copy it to `UserPlugins`, and
@@ -47,7 +47,7 @@ REAPER by CI, so please report any problems.
 ### Linux / macOS
 
 ```bash
-git clone https://github.com/braveness23/reaclaw.git
+git clone https://github.com/reaclaw/reaclaw.git
 cd reaclaw
 cmake -B build \
     -DCMAKE_BUILD_TYPE=Release \
@@ -65,7 +65,7 @@ cmake --install build
 Open a **Developer Command Prompt for VS 2022**, then:
 
 ```cmd
-git clone https://github.com/braveness23/reaclaw.git
+git clone https://github.com/reaclaw/reaclaw.git
 cd reaclaw
 cmake -B build -G "Visual Studio 17 2022" -A x64 ^
     -DCMAKE_TOOLCHAIN_FILE=C:\vcpkg\scripts\buildsystems\vcpkg.cmake ^

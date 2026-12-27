@@ -2,12 +2,12 @@
 
 ## Bug reports and feature requests
 
-Use the [issue tracker](https://github.com/braveness23/reaclaw/issues).
+Use the [issue tracker](https://github.com/reaclaw/reaclaw/issues).
 Check existing issues before opening a new one.
 
 ## Questions about usage or configuration
 
-Open a [GitHub Discussion](https://github.com/braveness23/reaclaw/discussions).
+Open a [GitHub Discussion](https://github.com/reaclaw/reaclaw/discussions).
 Include your platform, REAPER version, and ReaClaw version (`GET /health`).
 
 ## Documentation

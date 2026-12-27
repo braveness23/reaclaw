@@ -9,6 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The project moved to <https://github.com/reaclaw/reaclaw>. Old links and the old ReaPack
+  repository URL redirect there.
+
 ## [1.19.0] - 2026-12-26
 
 ### Security

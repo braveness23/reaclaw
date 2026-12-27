@@ -1,8 +1,8 @@
 # 🦅 ReaClaw
 
-[![CI](https://github.com/braveness23/reaclaw/actions/workflows/ci.yml/badge.svg)](https://github.com/braveness23/reaclaw/actions/workflows/ci.yml)
+[![CI](https://github.com/reaclaw/reaclaw/actions/workflows/ci.yml/badge.svg)](https://github.com/reaclaw/reaclaw/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![GitHub Release](https://img.shields.io/github/v/release/braveness23/reaclaw)](https://github.com/braveness23/reaclaw/releases/latest)
+[![GitHub Release](https://img.shields.io/github/v/release/reaclaw/reaclaw)](https://github.com/reaclaw/reaclaw/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-blue)](#installation)
 
 **Give your AI agent a real seat at the mixing desk.**

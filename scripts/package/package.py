@@ -20,7 +20,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-REPO_URL = "https://github.com/braveness23/reaclaw"
+REPO_URL = "https://github.com/reaclaw/reaclaw"
 AUTHOR = "braveness23"
 
 # asset name, ReaperPkg folder, ReaPack platforms, file magic, required
