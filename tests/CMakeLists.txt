@@ -67,6 +67,11 @@ target_compile_definitions(reaclaw_tests PRIVATE
     CPPHTTPLIB_OPENSSL_SUPPORT
 )
 
+if(APPLE)
+    # httplib.h reads the system certificates from the keychain
+    target_link_libraries(reaclaw_tests PRIVATE "-framework CoreFoundation" "-framework Security")
+endif()
+
 # Suppress warnings in test code from vendor headers
 if(NOT MSVC)
     target_compile_options(reaclaw_tests PRIVATE

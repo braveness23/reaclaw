@@ -189,7 +189,7 @@ if(APPLE)
         SUFFIX ".dylib"
         MACOSX_RPATH OFF
     )
-    target_link_libraries(reaper_reaclaw PRIVATE "-framework Cocoa")
+    target_link_libraries(reaper_reaclaw PRIVATE "-framework Cocoa" "-framework Security")
     # Export only the entry point, so our OpenSSL can't clash with another plugin's.
     target_link_options(reaper_reaclaw PRIVATE -Wl,-exported_symbol,_ReaperPluginEntry)
 endif()
